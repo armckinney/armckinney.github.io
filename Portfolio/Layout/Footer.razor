@@ -3,30 +3,30 @@
 @using Portfolio.Components.Common
 @inject PortfolioService PortfolioService
 
-<footer class="footer">
-    <div class="container footer-content">
-        <div class="social-links">
-            @if (Config != null)
-            {
-                <a href="@Config.Socials.Github" target="_blank" rel="noopener noreferrer" class="social-link">
-                    <Icon Name="github" Class="w-5 h-5" />
-                </a>
-                <a href="@Config.Socials.Linkedin" target="_blank" rel="noopener noreferrer" class="social-link">
-                    <Icon Name="linkedin" Class="w-5 h-5" />
-                </a>
-                <a href="mailto:@Config.Socials.Email" class="social-link">
-                    <Icon Name="mail" Class="w-5 h-5" />
-                </a>
-            }
-        </div>
-        <p class="copyright">
-            &copy; 2026 Andrew McKinney. All rights reserved.
-            <span class="separator">•</span>
-            Built from 
-            <a href="https://github.com/armckinney/armckinney.github.io/" target="_blank" rel="noopener noreferrer" class="source-link">
-                <Icon Name="github" Class="w-4 h-4" />
+<footer class="site-footer">
+    <div class="container footer-inner">
+        <p class="footer-copy">
+            &copy; 2026 Andrew McKinney
+            <span class="footer-sep">·</span>
+            <a href="https://github.com/armckinney/armckinney.github.io/" target="_blank" rel="noopener noreferrer" class="footer-source">
+                Source on GitHub ↗
             </a>
         </p>
+
+        @if (Config != null)
+        {
+            <div class="footer-links">
+                <a href="@Config.Socials.Github" target="_blank" rel="noopener noreferrer" class="footer-icon-link" aria-label="GitHub">
+                    <Icon Name="github" Class="w-4 h-4" />
+                </a>
+                <a href="@Config.Socials.Linkedin" target="_blank" rel="noopener noreferrer" class="footer-icon-link" aria-label="LinkedIn">
+                    <Icon Name="linkedin" Class="w-4 h-4" />
+                </a>
+                <a href="mailto:@Config.Socials.Email" class="footer-icon-link" aria-label="Email">
+                    <Icon Name="mail" Class="w-4 h-4" />
+                </a>
+            </div>
+        }
     </div>
 </footer>
 

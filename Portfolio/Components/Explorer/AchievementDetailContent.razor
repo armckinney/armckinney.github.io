@@ -1,0 +1,120 @@
+@namespace Portfolio.Components.Explorer
+@using Portfolio.Models
+@using Portfolio.Components.Common
+
+<div class="ach-detail animate-fade-in">
+    <div class="ach-detail-header">
+        <div class="ach-detail-heading">
+            <div class="ach-detail-company">
+                <CompanyLogo Company="@Achievement.Company" Size="22" />
+                <span class="company-name">@Achievement.Company</span>
+                @if (!string.IsNullOrEmpty(Achievement.Timeframe))
+                {
+                    <span class="meta-dot">·</span>
+                    <span class="mono timeframe">@Achievement.Timeframe</span>
+                }
+            </div>
+            <h2 class="ach-detail-title">@Achievement.Title</h2>
+            @if (!string.IsNullOrEmpty(Achievement.Role))
+            {
+                <p class="ach-detail-role">@Achievement.Role</p>
+            }
+        </div>
+
+        @if (!string.IsNullOrEmpty(Achievement.ImpactMetric))
+        {
+            <div class="impact-callout">
+                <div class="impact-value mono">@Achievement.ImpactMetric</div>
+                @if (!string.IsNullOrEmpty(Achievement.ImpactLabel))
+                {
+                    <div class="impact-label mono">@Achievement.ImpactLabel</div>
+                }
+            </div>
+        }
+    </div>
+
+    <!-- CAR Narrative (Verbatim) -->
+    <div class="car-stack">
+        <div class="car-box car-challenge">
+            <div class="car-label mono">Challenge / Context</div>
+            <p class="car-body">@Achievement.Challenge</p>
+        </div>
+
+        <div class="car-box car-action">
+            <div class="car-label mono">Action</div>
+            <p class="car-body">@Achievement.Action</p>
+        </div>
+
+        <div class="car-box car-result">
+            <div class="car-label mono">Result &amp; Impact</div>
+            <p class="car-body car-result-text">@Achievement.Result</p>
+        </div>
+    </div>
+
+    <!-- Interactive Taxonomy: Domains, Behaviors (Principles), Technologies -->
+    <div class="taxonomy-grid">
+        @if (Achievement.Domains.Any())
+        {
+            <div class="taxonomy-group">
+                <div class="taxonomy-label mono">Domains</div>
+                <div class="taxonomy-pills">
+                    @foreach (var domain in Achievement.Domains)
+                    {
+                        var active = ActiveDomains?.Contains(domain) ?? false;
+                        <button type="button"
+                                class="pill pill-round pill-clickable @(active ? "pill-active" : "")"
+                                @onclick="() => OnDomainClick.InvokeAsync(domain)">
+                            @domain
+                        </button>
+                    }
+                </div>
+            </div>
+        }
+
+        @if (Achievement.Principles.Any())
+        {
+            <div class="taxonomy-group">
+                <div class="taxonomy-label mono">Behaviors</div>
+                <div class="taxonomy-pills">
+                    @foreach (var behavior in Achievement.Principles)
+                    {
+                        var active = ActiveBehaviors?.Contains(behavior) ?? false;
+                        <button type="button"
+                                class="pill pill-round pill-clickable @(active ? "pill-active" : "")"
+                                @onclick="() => OnBehaviorClick.InvokeAsync(behavior)">
+                            @behavior
+                        </button>
+                    }
+                </div>
+            </div>
+        }
+
+        @if (Achievement.Technologies.Any())
+        {
+            <div class="taxonomy-group">
+                <div class="taxonomy-label mono">Technologies</div>
+                <div class="taxonomy-pills">
+                    @foreach (var tech in Achievement.Technologies)
+                    {
+                        var active = ActiveTechnologies?.Contains(tech) ?? false;
+                        <button type="button"
+                                class="pill pill-clickable mono @(active ? "pill-active" : "")"
+                                @onclick="() => OnTechnologyClick.InvokeAsync(tech)">
+                            @tech
+                        </button>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public AchievementModel Achievement { get; set; } = default!;
+    [Parameter] public HashSet<string>? ActiveDomains { get; set; }
+    [Parameter] public HashSet<string>? ActiveBehaviors { get; set; }
+    [Parameter] public HashSet<string>? ActiveTechnologies { get; set; }
+    [Parameter] public EventCallback<string> OnDomainClick { get; set; }
+    [Parameter] public EventCallback<string> OnBehaviorClick { get; set; }
+    [Parameter] public EventCallback<string> OnTechnologyClick { get; set; }
+}

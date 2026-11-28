@@ -1,284 +1,161 @@
 @using Portfolio.Services
 @using Portfolio.Models
 @using Portfolio.Components.Common
+@using Portfolio.Components.Explorer
 @inject PortfolioService PortfolioService
 @inject LayoutState LayoutState
+@inject NavigationManager NavigationManager
 @implements IDisposable
 
-<section id="achievements" class="section">
+<section id="featured" class="highlights-section">
     <div class="container">
-        <div class="section-title-wrapper">
-            <h2 class="section-title">Achievements</h2>
-            <p class="section-subtitle">
-                Proven track record of delivering results in high-stakes environments
-            </p>
+        <div class="section-bar">
+            <div>
+                <div class="section-eyebrow">Featured</div>
+                <h2 class="section-heading">Work Achievements</h2>
+            </div>
+            <a href="/explore?tab=achievements" class="btn btn-ghost btn-sm">
+                View all @TotalCount in Explorer →
+            </a>
         </div>
 
-        <!-- Filters -->
-        @if (!MaxCount.HasValue)
-        {
-        <div class="filters-container">
-            <!-- Search Filter -->
-            <div>
-                <label class="filter-group-label">Search</label>
-                <div class="search-wrapper">
-                    <input @bind="SearchQuery" @bind:event="oninput" type="text" placeholder="Search achievements..." class="filter-input" />
-                    <Icon Name="search" Class="search-icon w-4 h-4" />
-                </div>
-            </div>
-
-            <!-- Company Filter -->
-            <div>
-                <label class="filter-group-label">Company</label>
-                <select @bind="ActiveCompany" class="filter-select">
-                    @foreach (var company in Companies)
-                    {
-                        <option value="@company">@company</option>
-                    }
-                </select>
-            </div>
-
-            <!-- Domain Filter -->
-            <div>
-                <label class="filter-group-label">Domain</label>
-                <select @bind="ActiveDomain" class="filter-select">
-                    @foreach (var domain in Domains)
-                    {
-                        <option value="@domain">@domain</option>
-                    }
-                </select>
-            </div>
-
-            <!-- Principle Filter -->
-            <div>
-                <label class="filter-group-label">Leadership Principle</label>
-                <select @bind="ActivePrinciple" class="filter-select">
-                    @foreach (var p in Principles)
-                    {
-                        <option value="@p">@p</option>
-                    }
-                </select>
-            </div>
-
-            <!-- Technology Filter -->
-            <div>
-                <label class="filter-group-label">Technology</label>
-                <select @bind="ActiveTech" class="filter-select">
-                    @foreach (var tech in Technologies)
-                    {
-                        <option value="@tech">@tech</option>
-                    }
-                </select>
-            </div>
-        </div>
-        }
-
-        <!-- Achievements Grid -->
-        <div class="stories-grid">
-            @foreach (var item in FilteredAchievements)
+        <div class="ach-grid">
+            @foreach (var item in PinnedAchievements)
             {
-                <div @onclick="() => SelectAchievement(item)" class="story-card group">
-                    <div class="card-header">
-                        <span class="domain-badge">
-                            @item.Domains.FirstOrDefault()
-                        </span>
-                        @if (!string.IsNullOrEmpty(item.Timeframe))
+                <button type="button" class="ach-card surface-card surface-card-interactive" @onclick="() => OpenAchievement(item)">
+                    <div class="ach-card-top">
+                        <div class="ach-company-group">
+                            <CompanyLogo Company="@item.Company" Size="20" />
+                            <span class="ach-company-label">@item.ShortCompany</span>
+                            @if (!string.IsNullOrEmpty(item.Timeframe))
+                            {
+                                <span class="ach-sep">·</span>
+                                <span class="ach-time mono">@item.Timeframe</span>
+                            }
+                        </div>
+                        @if (!string.IsNullOrEmpty(item.ImpactMetric))
                         {
-                            <span class="timeframe-text">@item.Timeframe</span>
+                            <span class="metric-pill">@item.ImpactMetric</span>
                         }
                     </div>
 
-                    <h3 class="card-title">@item.Title</h3>
+                    <h3 class="ach-title">@item.Title</h3>
 
-                    @if (!string.IsNullOrEmpty(item.Company))
+                    @if (!string.IsNullOrEmpty(item.ImpactLabel))
                     {
-                        <p class="card-meta">@item.Company</p>
+                        <p class="ach-sublabel">@item.ImpactLabel</p>
                     }
 
-                    <p class="card-result">@item.Result</p>
-
-                    <div class="card-footer">
-                        <div class="tech-tags">
-                            @foreach (var tech in item.Technologies.Take(4))
+                    <div class="ach-footer">
+                        <div class="ach-techs">
+                            @foreach (var tech in item.Technologies.Take(3))
                             {
-                                <span class="tech-tag">@tech</span>
+                                <span class="pill mono">@tech</span>
                             }
-                            @if (item.Technologies.Count > 4)
+                            @if (item.Technologies.Count > 3)
                             {
-                                <span class="tech-tag">+@(item.Technologies.Count - 4)</span>
+                                <span class="pill mono">+@(item.Technologies.Count - 3)</span>
                             }
                         </div>
-                        <div class="arrow-icon-wrapper">
-                            <Icon Name="arrow-right" Class="w-5 h-5" />
-                        </div>
+                        <span class="ach-cta mono">CAR →</span>
                     </div>
-                </div>
+                </button>
             }
         </div>
-
-        @if (!FilteredAchievements.Any())
-        {
-            <div class="no-results">
-                <p>No achievements match the selected filters.</p>
-            </div>
-        }
-
-        @if (MaxCount.HasValue && AchievementItems.Count > MaxCount.Value)
-        {
-            <div class="view-all-container">
-                <button @onclick="NavigateToAllAchievements" class="btn btn-primary btn-padded">
-                    View All Achievements
-                </button>
-            </div>
-        }
     </div>
 
-    <!-- Modal -->
-    @if (SelectedAchievement != null)
-    {
-        <div class="modal-overlay" @onclick="CloseAchievement">
-            <div class="modal-content" @onclick:stopPropagation>
-                <div class="modal-inner">
-                    <div class="modal-header">
-                        <div class="modal-title-group">
-                            <h3>@SelectedAchievement.Title</h3>
-                            <p class="modal-meta">
-                                @SelectedAchievement.Company
-                                @if (!string.IsNullOrEmpty(SelectedAchievement.Role))
-                                {
-                                    <span class="meta-separator">•</span>
-                                    <span>@SelectedAchievement.Role</span>
-                                }
-                                @if (!string.IsNullOrEmpty(SelectedAchievement.Timeframe))
-                                {
-                                    <span class="meta-separator">•</span>
-                                    <span>@SelectedAchievement.Timeframe</span>
-                                }
-                            </p>
-                            <div class="modal-tags">
-                                @foreach (var d in SelectedAchievement.Domains)
-                                {
-                                    <span class="domain-badge">@d</span>
-                                }
-                                @foreach (var p in SelectedAchievement.Principles)
-                                {
-                                    <span class="principle-tag">@p</span>
-                                }
-                            </div>
-                        </div>
-                        <button @onclick="CloseAchievement" class="close-btn" aria-label="Close modal">
-                            <Icon Name="x" Class="h-6 w-6" />
-                        </button>
-                    </div>
-
-                    <div class="car-sections">
-                        <!-- CAR Framework -->
-                        <div class="car-box challenge-box">
-                            <h4>Challenge / Context</h4>
-                            <p>@SelectedAchievement.Challenge</p>
-                        </div>
-                        <div class="car-box neutral-box">
-                            <h4>Action</h4>
-                            <p>@SelectedAchievement.Action</p>
-                        </div>
-                        <div class="car-box result-box">
-                            <h4>Result</h4>
-                            <p>@SelectedAchievement.Result</p>
-                        </div>
-
-                        @if (SelectedAchievement.Technologies.Any())
-                        {
-                            <div class="modal-tech-section">
-                                <h4>Technologies</h4>
-                                <div class="tech-tags">
-                                    @foreach (var tech in SelectedAchievement.Technologies)
-                                    {
-                                        <span class="tech-tag">@tech</span>
-                                    }
-                                </div>
-                            </div>
-                        }
-                    </div>
-                </div>
-            </div>
-        </div>
-    }
+    <DetailModal IsOpen="@(SelectedAchievement != null)"
+                 AriaLabel="Achievement details"
+                 CounterText="@(SelectedAchievement != null ? $"{SelectedIndex + 1} / {PinnedAchievements.Count}" : null)"
+                 ShowNavigation="true"
+                 HasPrevious="@(SelectedIndex > 0)"
+                 HasNext="@(SelectedIndex >= 0 && SelectedIndex < PinnedAchievements.Count - 1)"
+                 OnPrevious="SelectPrevious"
+                 OnNext="SelectNext"
+                 OnClose="CloseAchievement">
+        @if (SelectedAchievement != null)
+        {
+            <AchievementDetailContent Achievement="SelectedAchievement"
+                                      OnDomainClick="FilterByDomain"
+                                      OnBehaviorClick="FilterByBehavior"
+                                      OnTechnologyClick="FilterByTechnology" />
+        }
+    </DetailModal>
 </section>
 
 @code {
-    [Parameter]
-    public int? MaxCount { get; set; }
-
-    [Inject]
-    private NavigationManager NavigationManager { get; set; } = default!;
-
-    private List<AchievementModel> AchievementItems = new();
-    private AchievementModel? SelectedAchievement => LayoutState.SelectedAchievement;
-    private string ActiveCompany = "All";
-    private string ActiveDomain = "All";
-    private string ActivePrinciple = "All";
-    private string ActiveTech = "All";
-    private string SearchQuery = "";
-
-    private IEnumerable<string> Companies => new[] { "All" }.Concat(
-        AchievementItems.Select(s => s.Company).Where(c => !string.IsNullOrWhiteSpace(c)).Distinct());
-    private IEnumerable<string> Domains => new[] { "All" }.Concat(
-        AchievementItems.SelectMany(s => s.Domains).Distinct().OrderBy(d => d));
-    private IEnumerable<string> Principles => new[] { "All" }.Concat(
-        AchievementItems.SelectMany(s => s.Principles).Distinct().OrderBy(p => p));
-    private IEnumerable<string> Technologies => new[] { "All" }.Concat(
-        AchievementItems.SelectMany(s => s.Technologies).Distinct().OrderBy(t => t));
+    private List<AchievementModel> PinnedAchievements = new();
+    private int TotalCount;
+    private AchievementModel? SelectedAchievement;
+    private int SelectedIndex = -1;
 
     protected override async Task OnInitializedAsync()
     {
-        AchievementItems = await PortfolioService.GetAchievementsAsync();
-        LayoutState.OnChange += StateHasChanged;
+        LayoutState.OnEscapePressed += HandleEscape;
+        var all = await PortfolioService.GetAchievementsAsync();
+        TotalCount = all.Count;
+        PinnedAchievements = all.Where(a => a.Pin).Take(6).ToList();
     }
 
-    public void Dispose()
+    private void OpenAchievement(AchievementModel item)
     {
-        LayoutState.OnChange -= StateHasChanged;
-    }
-
-    private void SelectAchievement(AchievementModel item)
-    {
-        LayoutState.SelectAchievement(item);
+        SelectedAchievement = item;
+        SelectedIndex = PinnedAchievements.FindIndex(a => a.Id == item.Id);
     }
 
     private void CloseAchievement()
     {
-        LayoutState.SelectAchievement(null);
+        SelectedAchievement = null;
+        SelectedIndex = -1;
     }
 
-    private void NavigateToAllAchievements()
+    private void SelectPrevious()
     {
-        NavigationManager.NavigateTo("achievements");
-    }
-
-    private IEnumerable<AchievementModel> FilteredAchievements
-    {
-        get
+        if (SelectedIndex > 0)
         {
-            var query = AchievementItems.Where(s =>
-                (string.IsNullOrWhiteSpace(SearchQuery) ||
-                 s.Title.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase) ||
-                 s.Company.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase) ||
-                 s.Role.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase) ||
-                 s.Challenge.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase) ||
-                 s.Action.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase) ||
-                 s.Result.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase)) &&
-                (ActiveCompany == "All" || s.Company == ActiveCompany) &&
-                (ActiveDomain == "All" || s.Domains.Contains(ActiveDomain)) &&
-                (ActivePrinciple == "All" || s.Principles.Contains(ActivePrinciple)) &&
-                (ActiveTech == "All" || s.Technologies.Contains(ActiveTech))
-            );
-
-            if (MaxCount.HasValue)
-            {
-                return query.Where(p => p.Pin).Take(MaxCount.Value);
-            }
-
-            return query;
+            SelectedIndex--;
+            SelectedAchievement = PinnedAchievements[SelectedIndex];
         }
+    }
+
+    private void SelectNext()
+    {
+        if (SelectedIndex >= 0 && SelectedIndex < PinnedAchievements.Count - 1)
+        {
+            SelectedIndex++;
+            SelectedAchievement = PinnedAchievements[SelectedIndex];
+        }
+    }
+
+    private void FilterByDomain(string domain)
+    {
+        CloseAchievement();
+        NavigationManager.NavigateTo($"/explore?tab=achievements&domain={Uri.EscapeDataString(domain)}");
+    }
+
+    private void FilterByBehavior(string behavior)
+    {
+        CloseAchievement();
+        NavigationManager.NavigateTo($"/explore?tab=achievements&behavior={Uri.EscapeDataString(behavior)}");
+    }
+
+    private void FilterByTechnology(string tech)
+    {
+        CloseAchievement();
+        NavigationManager.NavigateTo($"/explore?tab=achievements&tech={Uri.EscapeDataString(tech)}");
+    }
+
+    private void HandleEscape()
+    {
+        if (SelectedAchievement != null)
+        {
+            CloseAchievement();
+            StateHasChanged();
+        }
+    }
+
+    public void Dispose()
+    {
+        LayoutState.OnEscapePressed -= HandleEscape;
     }
 }

@@ -1,0 +1,82 @@
+@namespace Portfolio.Components.Explorer
+@using Portfolio.Models
+@using Portfolio.Components.Common
+
+<div class="proj-detail animate-fade-in">
+    @if (!string.IsNullOrEmpty(Project.Image))
+    {
+        <div class="proj-hero-media">
+            <img src="@Project.Image" alt="@Project.Title artwork" loading="lazy" decoding="async" class="proj-hero-img" />
+            <span class="proj-domain-overlay mono">@Project.Domain</span>
+        </div>
+    }
+
+    <div class="proj-detail-header">
+        <div>
+            @if (string.IsNullOrEmpty(Project.Image))
+            {
+                <div class="section-eyebrow">@Project.Domain</div>
+            }
+            <h2 class="proj-detail-title">@Project.Title</h2>
+        </div>
+
+        <div class="proj-detail-links">
+            @if (!string.IsNullOrEmpty(Project.CodeUrl))
+            {
+                <a href="@Project.CodeUrl" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+                    <Icon Name="github" Class="w-4 h-4" />
+                    <span>Code</span>
+                </a>
+            }
+            @if (!string.IsNullOrEmpty(Project.DemoUrl))
+            {
+                <a href="@Project.DemoUrl" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">
+                    <Icon Name="network" Class="w-4 h-4" />
+                    <span>Demo</span>
+                </a>
+            }
+        </div>
+    </div>
+
+    <p class="proj-detail-desc">@Project.Description</p>
+
+    @if (Project.Highlights.Any())
+    {
+        <div class="proj-detail-section">
+            <div class="proj-section-label mono">Key Highlights</div>
+            <ul class="proj-highlights">
+                @foreach (var highlight in Project.Highlights)
+                {
+                    <li>
+                        <span class="highlight-diamond" aria-hidden="true">◆</span>
+                        <span>@highlight</span>
+                    </li>
+                }
+            </ul>
+        </div>
+    }
+
+    @if (Project.Technologies.Any())
+    {
+        <div class="proj-detail-section">
+            <div class="proj-section-label mono">Technologies</div>
+            <div class="proj-tech-pills">
+                @foreach (var tech in Project.Technologies)
+                {
+                    var active = ActiveTechnologies?.Contains(tech) ?? false;
+                    <button type="button"
+                            class="pill pill-clickable mono @(active ? "pill-active" : "")"
+                            @onclick="() => OnTechnologyClick.InvokeAsync(tech)">
+                        @tech
+                    </button>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public ProjectModel Project { get; set; } = default!;
+    [Parameter] public HashSet<string>? ActiveTechnologies { get; set; }
+    [Parameter] public EventCallback<string> OnTechnologyClick { get; set; }
+}

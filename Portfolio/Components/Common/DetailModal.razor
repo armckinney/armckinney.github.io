@@ -1,0 +1,82 @@
+@namespace Portfolio.Components.Common
+@inject IJSRuntime JS
+@implements IDisposable
+
+@if (IsOpen)
+{
+    <div class="detail-modal-backdrop" @onclick="OnClose" role="presentation">
+        <div class="detail-modal-sheet"
+             role="dialog"
+             aria-modal="true"
+             aria-label="@AriaLabel"
+             @onclick:stopPropagation>
+            <div class="detail-modal-handle" aria-hidden="true"></div>
+            <div class="detail-modal-topbar">
+                @if (!string.IsNullOrEmpty(CounterText))
+                {
+                    <span class="detail-counter mono">@CounterText</span>
+                }
+                else
+                {
+                    <span></span>
+                }
+                <button type="button" class="detail-close-btn" @onclick="OnClose" aria-label="Close details">
+                    <Icon Name="x" Class="w-5 h-5" />
+                </button>
+            </div>
+
+            <div class="detail-modal-body">
+                @ChildContent
+            </div>
+
+            @if (ShowNavigation)
+            {
+                <div class="detail-modal-nav">
+                    <button type="button" class="btn btn-ghost btn-sm" disabled="@(!HasPrevious)" @onclick="OnPrevious">
+                        ← Previous
+                    </button>
+                    <button type="button" class="btn btn-ghost btn-sm" disabled="@(!HasNext)" @onclick="OnNext">
+                        Next →
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public bool IsOpen { get; set; }
+    [Parameter] public string AriaLabel { get; set; } = "Details";
+    [Parameter] public string? CounterText { get; set; }
+    [Parameter] public bool ShowNavigation { get; set; }
+    [Parameter] public bool HasPrevious { get; set; }
+    [Parameter] public bool HasNext { get; set; }
+    [Parameter] public EventCallback OnPrevious { get; set; }
+    [Parameter] public EventCallback OnNext { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private bool _wasOpen;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (IsOpen && !_wasOpen)
+        {
+            _wasOpen = true;
+            await JS.InvokeVoidAsync("lockBodyScroll", true);
+        }
+        else if (!IsOpen && _wasOpen)
+        {
+            _wasOpen = false;
+            await JS.InvokeVoidAsync("lockBodyScroll", false);
+        }
+    }
+
+    public void Dispose()
+    {
+        if (_wasOpen)
+        {
+            _ = JS.InvokeVoidAsync("lockBodyScroll", false);
+        }
+    }
+}
