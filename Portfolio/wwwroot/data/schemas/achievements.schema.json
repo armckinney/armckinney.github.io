@@ -23,6 +23,12 @@
                     "Timeframe": {
                         "type": "string"
                     },
+                    "ImpactMetric": {
+                        "type": "string"
+                    },
+                    "ImpactLabel": {
+                        "type": "string"
+                    },
                     "Domains": {
                         "type": "array",
                         "items": {

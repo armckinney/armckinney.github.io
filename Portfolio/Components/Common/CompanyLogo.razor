@@ -1,0 +1,89 @@
+@namespace Portfolio.Components.Common
+
+@switch (CompanyKey)
+{
+    case "databricks":
+        @if (Variant == "ambient")
+        {
+            <svg width="@Size" height="@Size" viewBox="0 0 24 24" fill="none" class="@Class" aria-hidden="true">
+                <path d="M12 2.5L2.5 7.75L12 13L21.5 7.75L12 2.5Z" fill="#FF3621" />
+                <path d="M2.5 12L12 17.25L21.5 12" stroke="#FF3621" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M2.5 16.25L12 21.5L21.5 16.25" stroke="#FF3621" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+        }
+        else
+        {
+            <svg width="@Size" height="@Size" viewBox="0 0 24 24" fill="none" class="@Class" role="img" aria-label="Databricks">
+                <rect width="24" height="24" rx="6" fill="rgba(255, 54, 33, 0.14)" stroke="rgba(255, 54, 33, 0.4)" />
+                <path d="M12 5.2L5.6 8.8L12 12.4L18.4 8.8L12 5.2Z" fill="#FF3621" />
+                <path d="M5.6 12.2L12 15.8L18.4 12.2" stroke="#FF3621" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M5.6 15.4L12 19L18.4 15.4" stroke="#FF3621" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+        }
+        break;
+
+    case "draftkings":
+        @if (Variant == "ambient")
+        {
+            <svg width="@Size" height="@Size" viewBox="0 0 24 24" fill="none" class="@Class" aria-hidden="true">
+                <path d="M3.5 17L5.5 7.5L9.8 11.8L12 5L14.2 11.8L18.5 7.5L20.5 17H3.5Z" fill="#53D337" />
+                <rect x="4" y="18.5" width="16" height="2" rx="1" fill="#53D337" />
+            </svg>
+        }
+        else
+        {
+            <svg width="@Size" height="@Size" viewBox="0 0 24 24" fill="none" class="@Class" role="img" aria-label="DraftKings">
+                <rect width="24" height="24" rx="6" fill="rgba(83, 211, 55, 0.14)" stroke="rgba(83, 211, 55, 0.42)" />
+                <path d="M5.5 16.5L7 9.5L10.3 12.5L12 7.5L13.7 12.5L17 9.5L18.5 16.5H5.5Z" fill="#53D337" />
+                <rect x="6" y="17.5" width="12" height="1.5" rx="0.75" fill="#53D337" />
+            </svg>
+        }
+        break;
+
+    case "vumc":
+        @if (Variant == "ambient")
+        {
+            <svg width="@Size" height="@Size" viewBox="0 0 24 24" fill="none" class="@Class" aria-hidden="true">
+                <path d="M4.5 6H8.6L12 15.2L15.4 6H19.5L13.6 20H10.4L4.5 6Z" fill="#D4B06A" />
+                <circle cx="12" cy="4.2" r="1.6" fill="#D4B06A" />
+            </svg>
+        }
+        else
+        {
+            <svg width="@Size" height="@Size" viewBox="0 0 24 24" fill="none" class="@Class" role="img" aria-label="Vanderbilt University Medical Center">
+                <rect width="24" height="24" rx="6" fill="rgba(212, 176, 106, 0.15)" stroke="rgba(212, 176, 106, 0.45)" />
+                <path d="M6.5 7.5H9.6L12 14.3L14.4 7.5H17.5L13.2 17.8H10.8L6.5 7.5Z" fill="#D4B06A" />
+                <circle cx="12" cy="6.2" r="1.2" fill="#D4B06A" />
+            </svg>
+        }
+        break;
+
+    default:
+        <svg width="@Size" height="@Size" viewBox="0 0 24 24" fill="none" class="@Class" aria-hidden="true">
+            <rect width="24" height="24" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+            <circle cx="12" cy="12" r="4" fill="var(--text-muted)" />
+        </svg>
+        break;
+}
+
+@code {
+    [Parameter]
+    public string Company { get; set; } = "";
+
+    [Parameter]
+    public int Size { get; set; } = 20;
+
+    [Parameter]
+    public string Variant { get; set; } = "badge";
+
+    [Parameter]
+    public string Class { get; set; } = "";
+
+    private string CompanyKey => Company.ToLowerInvariant() switch
+    {
+        var c when c.Contains("databricks") => "databricks",
+        var c when c.Contains("draftkings") => "draftkings",
+        var c when c.Contains("vanderbilt") || c.Contains("vumc") => "vumc",
+        _ => "default"
+    };
+}

@@ -4,16 +4,19 @@ namespace Portfolio.Services
 {
     public class LayoutState
     {
-        public const string OneDarkProTheme = "one-dark-pro";
-        public const string DraculaTheme = "dracula";
+        public const string DarkTheme = "dark";
+        public const string LightTheme = "light";
 
-        public string Theme { get; private set; } = OneDarkProTheme;
+        public string Theme { get; private set; } = DarkTheme;
+        public bool IsDark => Theme != LightTheme;
+        public bool IsCommandPaletteOpen { get; private set; }
 
         public event Action? OnChange;
+        public event Action? OnEscapePressed;
 
         public void SetTheme(string theme)
         {
-            var normalized = theme == DraculaTheme ? DraculaTheme : OneDarkProTheme;
+            var normalized = theme == LightTheme ? LightTheme : DarkTheme;
             if (Theme != normalized)
             {
                 Theme = normalized;
@@ -21,19 +24,44 @@ namespace Portfolio.Services
             }
         }
 
-        public Portfolio.Models.AchievementModel? SelectedAchievement { get; private set; }
-        public Portfolio.Models.ProjectModel? SelectedProject { get; private set; }
-
-        public void SelectAchievement(Portfolio.Models.AchievementModel? achievement)
+        public void ToggleTheme()
         {
-            SelectedAchievement = achievement;
+            SetTheme(IsDark ? LightTheme : DarkTheme);
+        }
+
+        public void OpenCommandPalette()
+        {
+            if (!IsCommandPaletteOpen)
+            {
+                IsCommandPaletteOpen = true;
+                NotifyStateChanged();
+            }
+        }
+
+        public void CloseCommandPalette()
+        {
+            if (IsCommandPaletteOpen)
+            {
+                IsCommandPaletteOpen = false;
+                NotifyStateChanged();
+            }
+        }
+
+        public void ToggleCommandPalette()
+        {
+            IsCommandPaletteOpen = !IsCommandPaletteOpen;
             NotifyStateChanged();
         }
 
-        public void SelectProject(Portfolio.Models.ProjectModel? project)
+        public void NotifyEscape()
         {
-            SelectedProject = project;
-            NotifyStateChanged();
+            if (IsCommandPaletteOpen)
+            {
+                CloseCommandPalette();
+                return;
+            }
+
+            OnEscapePressed?.Invoke();
         }
 
         private void NotifyStateChanged() => OnChange?.Invoke();

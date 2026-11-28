@@ -1,71 +1,82 @@
-@using Portfolio.Services
-@using Portfolio.Models
 @using Portfolio.Components.Common
-@inject PortfolioService PortfolioService
 @inject IJSRuntime JS
+@inject NavigationManager NavigationManager
 
-<section id="hero" class="hero-section">
-    <div class="hero-content">
-        <div class="animate-fade-in-up">
-            <h1 class="hero-title">
-                Andrew McKinney
-            </h1>
-            <p class="hero-subtitle">
-                Technical Lead | Distributed Systems &amp; Platform Architecture
-            </p>
-            <p class="hero-description">
-                Driving organizational impact through cloud-native data &amp; ML platforms, scalable core infrastructure, and developer experience. Focused on building high-performance distributed systems that accelerate engineering velocity.
-            </p>
+<section id="hero" class="portal-hero">
+    <!-- Subtle blurred ambient brand marks (Databricks, DraftKings, VUMC) -->
+    <div class="ambient-marks" aria-hidden="true">
+        <div class="ambient-mark mark-databricks">
+            <CompanyLogo Company="Databricks" Size="180" Variant="ambient" />
         </div>
-
-        <div class="cta-group animate-fade-in-up delay-200">
-            <button @onclick='() => ScrollTo("projects")' class="btn-primary">
-                View Projects
-                <Icon Name="arrow-right" Class="w-4 h-4 icon-small" />
-            </button>
-            <button @onclick='() => ScrollTo("contact")' class="btn-secondary">
-                Get in Touch
-            </button>
+        <div class="ambient-mark mark-draftkings">
+            <CompanyLogo Company="DraftKings" Size="168" Variant="ambient" />
         </div>
+        <div class="ambient-mark mark-vumc">
+            <CompanyLogo Company="VUMC" Size="172" Variant="ambient" />
+        </div>
+    </div>
 
-        <div class="social-links animate-fade-in-up delay-400">
-            @if (Config != null)
+    <div class="portal-content container animate-fade-in">
+        <!-- Portrait Photo (drops cleanly into wwwroot/images/profile.jpg, graceful AM fallback) -->
+        <div class="portrait-ring">
+            @if (!PortraitFailed)
             {
-                <a href="@Config.Socials.Github" target="_blank" rel="noopener noreferrer" class="social-link">
-                    <Icon Name="github" Class="w-5 h-5 icon-small" />
-                </a>
-                <a href="@Config.Socials.Linkedin" target="_blank" rel="noopener noreferrer" class="social-link">
-                    <Icon Name="linkedin" Class="w-5 h-5 icon-small" />
-                </a>
-                <a href="mailto:@Config.Socials.Email" class="social-link">
-                    <Icon Name="mail" Class="w-5 h-5 icon-small" />
-                </a>
-                <button @onclick:preventDefault @onclick='() => OpenResume()' class="social-link">
-                    <Icon Name="file-down" Class="w-5 h-5 icon-small" />
-                </button>
+                <img src="images/profile.jpg"
+                     alt="Andrew McKinney"
+                     class="portrait-img"
+                     @onerror="HandlePortraitError" />
             }
+            else
+            {
+                <div class="portrait-fallback" aria-label="Andrew McKinney">
+                    <span class="mono">AM</span>
+                </div>
+            }
+        </div>
+
+        <div class="portal-identity">
+            <h1 class="portal-name">Andrew McKinney</h1>
+            <p class="portal-tagline">Data &amp; ML Platform Engineering</p>
+        </div>
+
+        <!-- Two Minimal Pathway Cards -->
+        <div class="portal-paths">
+            <button type="button" class="path-card" @onclick="ScrollToFeatured">
+                <div class="path-top">
+                    <span class="path-eyebrow mono">Selected</span>
+                    <span class="path-arrow" aria-hidden="true">↓</span>
+                </div>
+                <div class="path-title">Featured</div>
+                <div class="path-caption">Top outcomes &amp; flagship projects</div>
+            </button>
+
+            <button type="button" class="path-card path-card-accent" @onclick="OpenExplorer">
+                <div class="path-top">
+                    <span class="path-eyebrow mono">Interactive</span>
+                    <span class="path-arrow" aria-hidden="true">→</span>
+                </div>
+                <div class="path-title">Explorer</div>
+                <div class="path-caption">Search &amp; filter all work</div>
+            </button>
         </div>
     </div>
 </section>
 
 @code {
-    private ConfigModel? Config;
+    private bool PortraitFailed;
 
-    protected override async Task OnInitializedAsync()
+    private void HandlePortraitError()
     {
-        Config = await PortfolioService.GetConfigAsync();
+        PortraitFailed = true;
     }
 
-    private async Task ScrollTo(string id)
+    private Task ScrollToFeatured()
     {
-        await JS.InvokeVoidAsync("scrollToSection", id);
+        return JS.InvokeVoidAsync("scrollToSection", "featured").AsTask();
     }
 
-    private async Task OpenResume()
+    private void OpenExplorer()
     {
-        if (Config != null)
-        {
-            await JS.InvokeVoidAsync("open", Config.Resume, "_blank");
-        }
+        NavigationManager.NavigateTo("/explore");
     }
 }

@@ -1,0 +1,226 @@
+@namespace Portfolio.Components.Common
+@using Portfolio.Models
+@using Portfolio.Services
+@inject PortfolioService PortfolioService
+@inject LayoutState LayoutState
+@inject NavigationManager NavigationManager
+@inject IJSRuntime JS
+@implements IDisposable
+
+@if (LayoutState.IsCommandPaletteOpen)
+{
+    <div class="cmdk-backdrop" @onclick="Close" role="presentation">
+        <div class="cmdk-dialog"
+             role="dialog"
+             aria-modal="true"
+             aria-label="Global portfolio search"
+             @onclick:stopPropagation>
+            <div class="cmdk-input-row">
+                <Icon Name="search" Class="cmdk-search-icon w-4 h-4" />
+                <input id="global-cmdk-input"
+                       type="text"
+                       class="cmdk-input"
+                       placeholder="Search 51 achievements, 23 projects, 90 technologies..."
+                       @bind="Query"
+                       @bind:event="oninput" />
+                <button type="button" class="cmdk-esc mono" @onclick="Close">ESC</button>
+            </div>
+
+            <div class="cmdk-results">
+                @if (MatchedAchievements.Any())
+                {
+                    <div class="cmdk-group-label mono">Work Achievements</div>
+                    @foreach (var item in MatchedAchievements)
+                    {
+                        <button type="button" class="cmdk-row" @onclick="() => GoToAchievement(item)">
+                            <div class="cmdk-row-left">
+                                <CompanyLogo Company="@item.Company" Size="18" />
+                                <div class="cmdk-row-text">
+                                    <span class="cmdk-row-title">@item.Title</span>
+                                    <span class="cmdk-row-meta">@item.ShortCompany @if (!string.IsNullOrEmpty(item.ImpactMetric)) { <span>· @item.ImpactMetric</span> }</span>
+                                </div>
+                            </div>
+                            <span class="cmdk-row-hint mono">CAR ↵</span>
+                        </button>
+                    }
+                }
+
+                @if (MatchedProjects.Any())
+                {
+                    <div class="cmdk-group-label mono">Personal Projects</div>
+                    @foreach (var project in MatchedProjects)
+                    {
+                        <button type="button" class="cmdk-row" @onclick="() => GoToProject(project)">
+                            <div class="cmdk-row-left">
+                                <span class="cmdk-dot" aria-hidden="true"></span>
+                                <div class="cmdk-row-text">
+                                    <span class="cmdk-row-title">@project.Title</span>
+                                    <span class="cmdk-row-meta">@project.Domain · @string.Join(", ", project.Technologies.Take(3))</span>
+                                </div>
+                            </div>
+                            <span class="cmdk-row-hint mono">Project ↵</span>
+                        </button>
+                    }
+                }
+
+                @if (MatchedTechnologies.Any())
+                {
+                    <div class="cmdk-group-label mono">Technologies</div>
+                    <div class="cmdk-tech-chips">
+                        @foreach (var tech in MatchedTechnologies)
+                        {
+                            <button type="button" class="pill pill-clickable mono" @onclick="() => GoToTechnology(tech)">
+                                @tech.Name
+                            </button>
+                        }
+                    </div>
+                }
+
+                @if (!MatchedAchievements.Any() && !MatchedProjects.Any() && !MatchedTechnologies.Any())
+                {
+                    <div class="cmdk-empty">
+                        No matches for "@Query". Try <strong>Databricks</strong>, <strong>Terraform</strong>, <strong>Gyrus</strong>, or <strong>VUMC</strong>.
+                    </div>
+                }
+            </div>
+
+            <div class="cmdk-footer">
+                <button type="button" class="cmdk-footer-link" @onclick='() => GoToTab("achievements")'>All 51 Achievements →</button>
+                <button type="button" class="cmdk-footer-link" @onclick='() => GoToTab("projects")'>All 23 Projects →</button>
+                <button type="button" class="cmdk-footer-link" @onclick='() => GoToTab("technologies")'>All Technologies →</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<AchievementModel> Achievements = new();
+    private List<ProjectModel> Projects = new();
+    private List<TechnologyModel> Technologies = new();
+    private string Query = "";
+    private bool _wasOpen;
+
+    protected override async Task OnInitializedAsync()
+    {
+        LayoutState.OnChange += HandleStateChanged;
+        var aTask = PortfolioService.GetAchievementsAsync();
+        var pTask = PortfolioService.GetProjectsAsync();
+        var tTask = PortfolioService.GetTechnologiesAsync();
+        await Task.WhenAll(aTask, pTask, tTask);
+        Achievements = await aTask;
+        Projects = await pTask;
+        Technologies = await tTask;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (LayoutState.IsCommandPaletteOpen && !_wasOpen)
+        {
+            _wasOpen = true;
+            Query = "";
+            await JS.InvokeVoidAsync("lockBodyScroll", true);
+            await JS.InvokeVoidAsync("focusElementById", "global-cmdk-input");
+        }
+        else if (!LayoutState.IsCommandPaletteOpen && _wasOpen)
+        {
+            _wasOpen = false;
+            await JS.InvokeVoidAsync("lockBodyScroll", false);
+        }
+    }
+
+    private void HandleStateChanged() => StateHasChanged();
+
+    private IEnumerable<AchievementModel> MatchedAchievements
+    {
+        get
+        {
+            var q = Query.Trim();
+            if (string.IsNullOrEmpty(q))
+            {
+                return Achievements.Where(a => a.Pin).Take(4);
+            }
+
+            return Achievements.Where(a =>
+                a.Title.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                a.Company.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                a.ShortCompany.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                (a.ImpactMetric?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                a.Domains.Any(d => d.Contains(q, StringComparison.OrdinalIgnoreCase)) ||
+                a.Principles.Any(p => p.Contains(q, StringComparison.OrdinalIgnoreCase)) ||
+                a.Technologies.Any(t => t.Contains(q, StringComparison.OrdinalIgnoreCase)) ||
+                a.Result.Contains(q, StringComparison.OrdinalIgnoreCase))
+                .Take(5);
+        }
+    }
+
+    private IEnumerable<ProjectModel> MatchedProjects
+    {
+        get
+        {
+            var q = Query.Trim();
+            if (string.IsNullOrEmpty(q))
+            {
+                return Projects.Where(p => p.Pin).Take(3);
+            }
+
+            return Projects.Where(p =>
+                p.Title.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                p.Domain.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                p.Description.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                p.Technologies.Any(t => t.Contains(q, StringComparison.OrdinalIgnoreCase)))
+                .Take(4);
+        }
+    }
+
+    private IEnumerable<TechnologyModel> MatchedTechnologies
+    {
+        get
+        {
+            var q = Query.Trim();
+            if (string.IsNullOrEmpty(q))
+            {
+                return Technologies.Take(8);
+            }
+
+            return Technologies.Where(t =>
+                t.Name.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                t.Category.Contains(q, StringComparison.OrdinalIgnoreCase))
+                .Take(10);
+        }
+    }
+
+    private void GoToAchievement(AchievementModel item)
+    {
+        Close();
+        NavigationManager.NavigateTo($"/explore?tab=achievements&id={Uri.EscapeDataString(item.Id)}");
+    }
+
+    private void GoToProject(ProjectModel project)
+    {
+        Close();
+        NavigationManager.NavigateTo($"/explore?tab=projects&id={Uri.EscapeDataString(project.Id)}");
+    }
+
+    private void GoToTechnology(TechnologyModel tech)
+    {
+        Close();
+        NavigationManager.NavigateTo($"/explore?tab=achievements&tech={Uri.EscapeDataString(tech.Name)}");
+    }
+
+    private void GoToTab(string tab)
+    {
+        Close();
+        NavigationManager.NavigateTo($"/explore?tab={tab}");
+    }
+
+    private void Close() => LayoutState.CloseCommandPalette();
+
+    public void Dispose()
+    {
+        LayoutState.OnChange -= HandleStateChanged;
+        if (_wasOpen)
+        {
+            _ = JS.InvokeVoidAsync("lockBodyScroll", false);
+        }
+    }
+}

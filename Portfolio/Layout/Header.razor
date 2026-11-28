@@ -1,80 +1,64 @@
 @using Portfolio.Services
 @using Portfolio.Components.Common
 @inject LayoutState LayoutState
-@inject IJSRuntime JS
 @inject NavigationManager NavigationManager
 @implements IDisposable
 
-<header class="header">
-    <div class="header-inner">
-        <!-- Brand Logo -->
-        <a href="/" @onclick:preventDefault @onclick="HandleLogoClick" class="brand-logo">
-            <img src="favicon/android-chrome-192x192.png" alt="Logo" class="logo-image" />
+<header class="site-header">
+    <div class="header-inner container">
+        <a href="/" class="brand-link" aria-label="Andrew McKinney Home">
+            <span class="brand-monogram mono">AM</span>
         </a>
 
-        <!-- Desktop Nav -->
-        @if (IsHomePage)
-        {
-            <nav class="nav-desktop">
-                <button @onclick='() => ScrollTo("achievements")' class="nav-link">Achievements</button>
-                <button @onclick='() => ScrollTo("projects")' class="nav-link">Projects</button>
-                <button @onclick='() => ScrollTo("technologies")' class="nav-link">Technologies</button>
-                <button @onclick='() => ScrollTo("contact")' class="nav-link">Contact</button>
-            </nav>
-        }
+        <nav class="primary-nav" aria-label="Primary navigation">
+            <a href="/" class="nav-pill @(IsHomePage ? "active" : "")">Featured</a>
+            <a href="/explore" class="nav-pill @(IsExplorerPage ? "active" : "")">Explorer</a>
+        </nav>
 
-        <!-- Right Side Controls -->
-        <div class="controls-group">
-            <!-- Theme Toggle -->
-            <div class="theme-toggle" role="group" aria-label="Color theme">
-                <button @onclick='() => SetTheme(LayoutState.OneDarkProTheme)'
-                        title="One Dark Pro"
-                        aria-label="One Dark Pro theme"
-                        aria-pressed="@(LayoutState.Theme == LayoutState.OneDarkProTheme)"
-                        class="theme-btn @(LayoutState.Theme == LayoutState.OneDarkProTheme ? "active" : "")">
-                    <Icon Name="one-dark-pro" Class="w-5 h-5" />
-                </button>
-                <button @onclick='() => SetTheme(LayoutState.DraculaTheme)'
-                        title="Dracula"
-                        aria-label="Dracula theme"
-                        aria-pressed="@(LayoutState.Theme == LayoutState.DraculaTheme)"
-                        class="theme-btn @(LayoutState.Theme == LayoutState.DraculaTheme ? "active" : "")">
-                    <Icon Name="vampire" Class="w-5 h-5" />
-                </button>
-            </div>
-        </div>
+        <div class="header-actions">
+            <button type="button"
+                    class="cmdk-trigger"
+                    @onclick="OpenSearch"
+                    aria-label="Search portfolio">
+                <Icon Name="search" Class="w-4 h-4" />
+                <span class="cmdk-label">Search</span>
+                <kbd class="cmdk-kbd mono">⌘K</kbd>
+            </button>
 
-        <!-- Mobile Menu Button -->
-        @if (IsHomePage)
-        {
-            <button class="menu-button" @onclick="ToggleMobileMenu">
-                @if (IsMobileMenuOpen)
+            <button type="button"
+                    class="theme-toggle-btn"
+                    @onclick="ToggleTheme"
+                    title="@(LayoutState.IsDark ? "Switch to light mode" : "Switch to dark mode")"
+                    aria-label="@(LayoutState.IsDark ? "Switch to light mode" : "Switch to dark mode")">
+                @if (LayoutState.IsDark)
                 {
-                    <Icon Name="x" Class="w-6 h-6" />
+                    <Icon Name="sun" Class="w-4 h-4" />
                 }
                 else
                 {
-                    <Icon Name="menu" Class="w-6 h-6" />
+                    <Icon Name="moon" Class="w-4 h-4" />
                 }
             </button>
-        }
-    </div>
-
-    <!-- Mobile Menu -->
-    @if (IsMobileMenuOpen && IsHomePage)
-    {
-        <div class="mobile-menu">
-            <button @onclick='() => ScrollTo("achievements")' class="mobile-nav-link">Achievements</button>
-            <button @onclick='() => ScrollTo("projects")' class="mobile-nav-link">Projects</button>
-            <button @onclick='() => ScrollTo("technologies")' class="mobile-nav-link">Technologies</button>
-            <button @onclick='() => ScrollTo("contact")' class="mobile-nav-link">Contact</button>
         </div>
-    }
+    </div>
 </header>
 
 @code {
-    private bool IsMobileMenuOpen = false;
-    private bool IsHomePage => NavigationManager.Uri.TrimEnd('/') == NavigationManager.BaseUri.TrimEnd('/');
+    private string CurrentPath
+    {
+        get
+        {
+            var rel = NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
+            var qIdx = rel.IndexOf('?');
+            if (qIdx >= 0) rel = rel[..qIdx];
+            var hIdx = rel.IndexOf('#');
+            if (hIdx >= 0) rel = rel[..hIdx];
+            return rel.Trim('/').ToLowerInvariant();
+        }
+    }
+
+    private bool IsHomePage => string.IsNullOrEmpty(CurrentPath);
+    private bool IsExplorerPage => CurrentPath is "explore" or "achievements" or "projects" or "technologies";
 
     protected override void OnInitialized()
     {
@@ -82,42 +66,17 @@
         NavigationManager.LocationChanged += HandleLocationChanged;
     }
 
-    public void Dispose()
-    {
-        LayoutState.OnChange -= StateHasChanged;
-        NavigationManager.LocationChanged -= HandleLocationChanged;
-    }
-
     private void HandleLocationChanged(object? sender, LocationChangedEventArgs e)
     {
         StateHasChanged();
     }
 
-    private void ToggleMobileMenu()
-    {
-        IsMobileMenuOpen = !IsMobileMenuOpen;
-    }
+    private void ToggleTheme() => LayoutState.ToggleTheme();
+    private void OpenSearch() => LayoutState.OpenCommandPalette();
 
-    private void SetTheme(string theme)
+    public void Dispose()
     {
-        LayoutState.SetTheme(theme);
-    }
-
-    private async Task ScrollTo(string id)
-    {
-        IsMobileMenuOpen = false;
-        await JS.InvokeVoidAsync("scrollToSection", id);
-    }
-
-    private async Task HandleLogoClick()
-    {
-        if (IsHomePage)
-        {
-            await ScrollTo("hero");
-        }
-        else
-        {
-            NavigationManager.NavigateTo("/");
-        }
+        LayoutState.OnChange -= StateHasChanged;
+        NavigationManager.LocationChanged -= HandleLocationChanged;
     }
 }

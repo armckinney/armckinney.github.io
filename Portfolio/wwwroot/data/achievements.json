@@ -7,6 +7,8 @@
       "Company": "DraftKings, Inc.",
       "Role": "Senior ML Platform Engineer & Technical Lead",
       "Timeframe": "2024-08 – Present",
+      "ImpactMetric": "600+ users",
+      "ImpactLabel": "platform charter scale",
       "Domains": [
         "Platform Engineering",
         "Developer Experience (DevEx)",
@@ -32,6 +34,8 @@
       "Company": "DraftKings, Inc.",
       "Role": "Senior ML Platform Engineer & Technical Lead",
       "Timeframe": "2024-08 – Present",
+      "ImpactMetric": "5 min → sec",
+      "ImpactLabel": "serverless startup",
       "Domains": [
         "Containers & Serverless",
         "Networking",
@@ -55,7 +59,7 @@
       "Challenge": "ML and data teams needed Databricks Serverless compute to unlock next-generation capabilities—including Online Feature Stores, Databricks Serverless Apps, and MCP—and to run latency-sensitive scheduled workloads whose execution intervals could not tolerate ~5-minute classic cluster spin-ups. However, enabling Serverless required solving private network connectivity between Databricks' isolated serverless compute plane and DraftKings' internal systems while passing rigorous InfoSec review.",
       "Action": "I architected and led the end-to-end Serverless compute enablement using Databricks-native isolation and governance primitives—Network Connectivity Configurations (NCCs), AWS PrivateLink private endpoint rules, network policies, budget policies, service credentials, secret scopes, usage dashboards, and budget alerts—and codified the controls into reusable Terraform modules for repeatable, InfoSec-compliant rollout.",
       "Result": "Cut ad-hoc compute startup latency from ~5 minutes to seconds and unlocked Online Feature Stores, Serverless Apps, and MCP workloads. Adoption scaled rapidly from ~half of ML Platform teams for targeted workloads to an estimated majority/all teams using Serverless in some capacity, directly unblocking tight-interval scheduled jobs.",
-      "Pin": false
+      "Pin": true
     },
     {
       "Id": "3",
@@ -63,6 +67,8 @@
       "Company": "DraftKings, Inc.",
       "Role": "Senior ML Platform Engineer & Technical Lead",
       "Timeframe": "2024-08 – Present",
+      "ImpactMetric": "−90% ClickOps",
+      "ImpactLabel": "~40 repos · 100+ pipelines",
       "Domains": [
         "CI/CD & DevOps",
         "Platform Engineering",
@@ -90,7 +96,7 @@
       "Challenge": "ML Platform and Global Data teams relied on a fragmented mix of Bamboo, Artifactory, and sprawling GitOps Jenkins pipelines to deploy Terraform infrastructure, Databricks Asset Bundles (DABs), Python libraries, and containers. Pipeline sprawl forced teams to maintain boilerplate CI/CD code, created inconsistent security/authentication patterns, and drove heavy manual ClickOps overhead.",
       "Action": "I led a 3-engineer task force to architect and build mlp-cicd, an org-wide Jenkins Shared Library written in Groovy and Python delivering turnkey and customizable CI/CD automation across Terraform deployments, Databricks DABs (scaled across Data Science and Data Engineering via workflow template repositories), Python library publishing, and container building/hosting. I owned the overall systems and implementation architecture—decoupling application repositories from underlying CI/CD plumbing, centralizing scoped authentication, and designing modular pipeline primitives—while delegating component and pipeline implementations across the task force.",
       "Result": "Enabled the Global Data organization (hundreds of engineers and data scientists) with self-service CI/CD automation—adopted across ~40 repositories, 100+ pipelines, and ~10 teams—reclaiming ~20% of engineering capacity relative to the sprawling GitOps baseline through a ~90% reduction in ClickOps and a ~20% reduction in SDLC iteration time.",
-      "Pin": false
+      "Pin": true
     },
     {
       "Id": "4",
@@ -98,6 +104,8 @@
       "Company": "DraftKings, Inc.",
       "Role": "Senior ML Platform Engineer & Technical Lead",
       "Timeframe": "2024-08 – Present",
+      "ImpactMetric": "100% automated",
+      "ImpactLabel": "transient dev envs",
       "Domains": [
         "Infrastructure as Code (IaC)",
         "System Architecture",
@@ -131,6 +139,8 @@
       "Company": "DraftKings, Inc.",
       "Role": "Senior ML Platform Engineer & Technical Lead",
       "Timeframe": "2024-08 – Present",
+      "ImpactMetric": "<30% → 95%+",
+      "ImpactLabel": "cloud cost visibility",
       "Domains": [
         "Cost & Efficiency Optimization",
         "Infrastructure as Code (IaC)",
@@ -162,6 +172,8 @@
       "Company": "DraftKings, Inc.",
       "Role": "Senior ML Platform Engineer & Technical Lead",
       "Timeframe": "2024-08 – Present",
+      "ImpactMetric": "5–6 teams",
+      "ImpactLabel": "pre-merge CI testing",
       "Domains": [
         "SDKs & Frameworks",
         "Platform Engineering",
@@ -197,6 +209,8 @@
       "Company": "DraftKings, Inc.",
       "Role": "Senior ML Platform Engineer & Technical Lead",
       "Timeframe": "2024-08 – Present",
+      "ImpactMetric": "Months → days",
+      "ImpactLabel": "300+ analytics users",
       "Domains": [
         "Platform Engineering",
         "Developer Experience (DevEx)",
@@ -229,6 +243,8 @@
       "Company": "DraftKings, Inc.",
       "Role": "Senior ML Platform Engineer & Technical Lead",
       "Timeframe": "2024-08 – Present",
+      "ImpactMetric": "Hours → min",
+      "ImpactLabel": "local dev onboarding",
       "Domains": [
         "Developer Experience (DevEx)",
         "Containers & Serverless",
@@ -265,6 +281,8 @@
       "Company": "DraftKings, Inc.",
       "Role": "Senior ML Platform Engineer & Technical Lead",
       "Timeframe": "2024-08 – Present",
+      "ImpactMetric": "100% compliant",
+      "ImpactLabel": "~50 CI/CD pipelines",
       "Domains": [
         "CI/CD & DevOps",
         "Security & IAM",
@@ -295,6 +313,8 @@
       "Company": "DraftKings, Inc.",
       "Role": "Senior ML Platform Engineer & Technical Lead",
       "Timeframe": "2024-08 – Present",
+      "ImpactMetric": "~60% adoption",
+      "ImpactLabel": "~20 platform teams",
       "Domains": [
         "Security & IAM",
         "Infrastructure as Code (IaC)",
@@ -326,6 +346,8 @@
       "Company": "DraftKings, Inc.",
       "Role": "Senior ML Platform Engineer & Technical Lead",
       "Timeframe": "2024-08 – Present",
+      "ImpactMetric": "5–10 repos",
+      "ImpactLabel": "local-to-prod parity",
       "Domains": [
         "Developer Experience (DevEx)",
         "Containers & Serverless",
@@ -357,6 +379,8 @@
       "Company": "DraftKings, Inc.",
       "Role": "Senior ML Platform Engineer & Technical Lead",
       "Timeframe": "2024-08 – Present",
+      "ImpactMetric": "−40% meetings",
+      "ImpactLabel": "~2 hrs/wk saved",
       "Domains": [
         "Developer Experience (DevEx)",
         "Platform Engineering"
@@ -383,6 +407,8 @@
       "Company": "DraftKings, Inc.",
       "Role": "Senior ML Platform Engineer & Technical Lead",
       "Timeframe": "2024-08 – Present",
+      "ImpactMetric": "~70 / month",
+      "ImpactLabel": "stakeholders reached",
       "Domains": [
         "Platform Engineering",
         "Product & UX Impact",
@@ -410,6 +436,8 @@
       "Company": "DraftKings, Inc.",
       "Role": "Senior ML Platform Engineer & Technical Lead",
       "Timeframe": "2024-08 – Present",
+      "ImpactMetric": "4 partner orgs",
+      "ImpactLabel": "platform blueprint",
       "Domains": [
         "System Architecture",
         "Platform Engineering",
@@ -439,6 +467,8 @@
       "Company": "DraftKings, Inc.",
       "Role": "Senior ML Platform Engineer & Technical Lead",
       "Timeframe": "2024-08 – Present",
+      "ImpactMetric": "~6 core repos",
+      "ImpactLabel": "unblocked dev envs",
       "Domains": [
         "CI/CD & DevOps",
         "Platform Engineering",
@@ -469,6 +499,8 @@
       "Company": "DraftKings, Inc.",
       "Role": "Senior ML Platform Engineer & Technical Lead",
       "Timeframe": "2024-08 – Present",
+      "ImpactMetric": "4× team scale",
+      "ImpactLabel": "2 → 8 engineers",
       "Domains": [
         "Platform Engineering",
         "Developer Experience (DevEx)"
@@ -495,6 +527,8 @@
       "Company": "DraftKings, Inc.",
       "Role": "Senior ML Platform Engineer & Technical Lead",
       "Timeframe": "2024-08 – Present",
+      "ImpactMetric": "600+ users",
+      "ImpactLabel": "20+ teams compute",
       "Domains": [
         "Cloud & Compute",
         "Containers & Serverless",
@@ -526,6 +560,8 @@
       "Company": "DraftKings, Inc.",
       "Role": "Senior ML Platform Engineer & Technical Lead",
       "Timeframe": "2024-08 – Present",
+      "ImpactMetric": "0 → 100%",
+      "ImpactLabel": "$30k+/yr saved",
       "Domains": [
         "Observability & Reliability",
         "Platform Engineering",
@@ -559,6 +595,8 @@
       "Company": "DraftKings, Inc.",
       "Role": "Senior ML Platform Engineer & Technical Lead",
       "Timeframe": "2024-08 – Present",
+      "ImpactMetric": "Self-serve PII",
+      "ImpactLabel": "Unity Catalog masking",
       "Domains": [
         "Security & IAM",
         "Data Engineering & ELT",
@@ -588,6 +626,8 @@
       "Company": "DraftKings, Inc.",
       "Role": "Senior ML Platform Engineer & Technical Lead",
       "Timeframe": "2024-08 – Present",
+      "ImpactMetric": "Env blueprint",
+      "ImpactLabel": "dev/test/prod SDLC",
       "Domains": [
         "Cloud & Compute",
         "Infrastructure as Code (IaC)",
@@ -617,6 +657,8 @@
       "Company": "DraftKings, Inc.",
       "Role": "Senior ML Platform Engineer & Technical Lead",
       "Timeframe": "2024-08 – Present",
+      "ImpactMetric": "100% tagged",
+      "ImpactLabel": "Datadog compute",
       "Domains": [
         "Observability & Reliability",
         "Cloud & Compute",
@@ -646,6 +688,8 @@
       "Company": "DraftKings, Inc.",
       "Role": "Senior ML Platform Engineer & Technical Lead",
       "Timeframe": "2024-08 – Present",
+      "ImpactMetric": "0 → 100%",
+      "ImpactLabel": "CI/CD telemetry",
       "Domains": [
         "Observability & Reliability",
         "CI/CD & DevOps",
@@ -675,6 +719,8 @@
       "Company": "DraftKings, Inc.",
       "Role": "Senior ML Platform Engineer & Technical Lead",
       "Timeframe": "2024-08 – Present",
+      "ImpactMetric": "600+ users",
+      "ImpactLabel": "unified GDP IAM",
       "Domains": [
         "Security & IAM",
         "Platform Engineering",
@@ -701,7 +747,7 @@
       "Challenge": "Global Data Platform (GDP) engineering teams—both Data and ML—were continually bogged down fulfilling access and governance requests either slowly through Terraform SDLC changes or manually via Snowflake SQL commands. Worse, platform engineers were not the actual data owners and lacked business context to judge whether access should be granted, while fragmented IAM models across AWS, Databricks, Snowflake, and Jenkins created operational chaos.",
       "Action": "I architected the unified distributed IAM and governance platform integrating ConductorOne across the entire GDP ecosystem (AWS, Databricks, Snowflake, Jenkins, Entra ID, and Okta). I designed the end-to-end operating architecture: Terraform resource provisioning, canonical access groups, group-to-resource mappings, access profiles, delegated data-owner approval routing inside ConductorOne, and automated grant propagation from ConductorOne groups into all integrated GDP applications.",
       "Result": "Unified access governance across 600+ GDP users and dozens of data teams (within an enterprise footprint spanning thousands of DraftKings users), returning governance ownership to real data owners, accelerating access turnaround up to near-instantaneous for low-risk grants, delivering auditable compliance, slashing platform ops toil, and harmonizing cross-system IAM (such as shared Databricks and Snowflake governance).",
-      "Pin": false
+      "Pin": true
     },
     {
       "Id": "24",
@@ -709,6 +755,8 @@
       "Company": "DraftKings, Inc.",
       "Role": "Senior ML Platform Engineer & Technical Lead",
       "Timeframe": "2024-08 – Present",
+      "ImpactMetric": "100% SDLC",
+      "ImpactLabel": "internal AI wiki",
       "Domains": [
         "ML & AI Systems",
         "Developer Experience (DevEx)",
@@ -748,6 +796,8 @@
       "Company": "Vanderbilt University Medical Center",
       "Role": "Senior Data Platform Engineer",
       "Timeframe": "2023-02 – 2024-08",
+      "ImpactMetric": "100+ workspaces",
+      "ImpactLabel": "$200k+ projected saved",
       "Domains": [
         "Networking",
         "Cloud & Compute",
@@ -771,7 +821,7 @@
       "Challenge": "As part of VUMC's Unity Catalog initiative, 100+ heavily containerized Databricks workspaces (deployed with managed VNet injection) needed to operate like a mesh network for secure cross-department data sharing. The existing Azure network topology could not support workspace-to-workspace communication without destructive rebuilds or permanent data loss, and Databricks' vendor-proposed alternative was both overly complex and cost-prohibitive.",
       "Action": "I evaluated the network constraints and architected a Terraform-managed Hub-and-Spoke network topology designed to roll out once workspace persistence was decoupled, enforcing strict tenant isolation via Azure Private Link. To eliminate manual networking toil, I designed a programmatic CIDR lookup pattern at Terraform plan/apply time to allocate available IP ranges from pre-determined blocks for VNet peering, and routed egress domain filtering through a single centralized platform firewall rather than per-workspace firewalls.",
       "Result": "Delivered the production architecture and implementation blueprint enabling secure peer-to-peer data sharing across 100+ Databricks workspaces while projecting $200k+ in annual savings by consolidating domain filtering onto a centralized firewall (planned and handed off prior to my departure from VUMC).",
-      "Pin": true
+      "Pin": false
     },
     {
       "Id": "26",
@@ -779,6 +829,8 @@
       "Company": "Vanderbilt University Medical Center",
       "Role": "Senior Data Platform Engineer",
       "Timeframe": "2023-02 – 2024-08",
+      "ImpactMetric": "1 → 28 centers",
+      "ImpactLabel": "HIPAA clean room",
       "Domains": [
         "Security & IAM",
         "Networking",
@@ -810,6 +862,8 @@
       "Company": "Vanderbilt University Medical Center",
       "Role": "Senior Data Platform Engineer",
       "Timeframe": "2023-02 – 2024-08",
+      "ImpactMetric": "30,000+ resources",
+      "ImpactLabel": "zero-downtime IaC",
       "Domains": [
         "Infrastructure as Code (IaC)",
         "CI/CD & DevOps",
@@ -835,7 +889,7 @@
       "Challenge": "The VUMC Data Platform managed 30,000+ cloud resources via Azure Bicep and PowerShell, but rolling out Unity Catalog and managing Databricks workspaces uniformly required multi-provider IaC capabilities that Bicep could not natively cover without brittle scripting.",
       "Action": "I led the architectural design and drove a 2–3 engineer migration effort transitioning the 30,000+ Azure and Databricks resource estate onto a unified Terraform ecosystem, paired with a serverless Python Terraform client API backed by remote cloud state and scoped IAM roles. To adopt massive brownfield infrastructure cleanly without downtime, I engineered custom GitLab CI automation for implied infrastructure imports using a hidden .imports.tf file in the root configuration directory (gracefully no-oping when absent) that refreshed and imported existing resources automatically before terraform plan.",
       "Result": "Established a unified, multi-provider IaC architecture and zero-downtime brownfield import pipeline spanning 30,000+ Azure and Databricks resources, simplifying toolchain complexity and enabling broader team participation in infrastructure development (migration execution continued with the team after my departure).",
-      "Pin": true
+      "Pin": false
     },
     {
       "Id": "28",
@@ -843,6 +897,8 @@
       "Company": "Vanderbilt University Medical Center",
       "Role": "Senior Data Platform Engineer",
       "Timeframe": "2023-02 – 2024-08",
+      "ImpactMetric": "~$50k/yr saved",
+      "ImpactLabel": "blob tier lifecycle",
       "Domains": [
         "Cost & Efficiency Optimization",
         "Storage & Databases",
@@ -864,7 +920,7 @@
       "Challenge": "As the VUMC Delta Lake platform ingested growing volumes of historical clinical and operational data, Azure Blob Storage spend began scaling at an exponential rate, threatening long-term platform sustainability.",
       "Action": "I performed storage access-pattern research tailored to Delta Lake table files and ran trial cost models to verify that Azure-managed backend lifecycle tiering could safely transition aging blobs across storage tiers without incurring unexpected operational penalties. I then codified native Azure Blob Storage lifecycle management policies using Azure Bicep to automate tiering across the lakehouse.",
       "Result": "Immediately reduced the platform's storage cost growth trajectory and delivered ~$50k in annual savings at the initial implementation snapshot, with savings compounding as dataset volumes continued to expand.",
-      "Pin": true
+      "Pin": false
     },
     {
       "Id": "29",
@@ -872,6 +928,8 @@
       "Company": "Vanderbilt University Medical Center",
       "Role": "Senior Data Platform Engineer",
       "Timeframe": "2023-02 – 2024-08",
+      "ImpactMetric": "~$140k/yr saved",
+      "ImpactLabel": "Delta retention",
       "Domains": [
         "Data Engineering & ELT",
         "Storage & Databases",
@@ -895,7 +953,7 @@
       "Challenge": "Even after native Azure Blob lifecycle tiering slowed immediate storage spend, rapid Delta Lake table version accumulation continued driving unsustainable storage volume growth across the enterprise lakehouse.",
       "Action": "I designed and implemented automated Delta Lake retention and archival pipelines driven by data-asset metadata. Table-level retention properties were governed declaratively through metadata and enforced by automated VACUUM runs embedded in ingestion pipeline processing, while historical table versions required for compliance were archived to separate cold storage via Delta DEEP CLONE jobs.",
       "Result": "Flattened platform storage accumulation from an exponential curve to a logarithmic trajectory, realizing ~$140k in annual savings at the implementation snapshot with compounding cost avoidance over time.",
-      "Pin": true
+      "Pin": false
     },
     {
       "Id": "30",
@@ -903,6 +961,8 @@
       "Company": "Vanderbilt University Medical Center",
       "Role": "Senior Data Platform Engineer",
       "Timeframe": "2023-02 – 2024-08",
+      "ImpactMetric": "$200k+/yr saved",
+      "ImpactLabel": "100% CDC recovery",
       "Domains": [
         "Data Engineering & ELT",
         "Storage & Databases",
@@ -934,6 +994,8 @@
       "Company": "Vanderbilt University Medical Center",
       "Role": "Data Platform Engineer",
       "Timeframe": "2020-10 – 2023-02",
+      "ImpactMetric": "30+ users",
+      "ImpactLabel": "self-serve PWA",
       "Domains": [
         "APIs & Services",
         "Observability & Reliability",
@@ -967,6 +1029,8 @@
       "Company": "Vanderbilt University Medical Center",
       "Role": "Senior Data Platform Engineer",
       "Timeframe": "2023-02 – 2024-08",
+      "ImpactMetric": "40+ APIs",
+      "ImpactLabel": "zero OOM failures",
       "Domains": [
         "Data Engineering & ELT",
         "APIs & Services",
@@ -997,6 +1061,8 @@
       "Company": "Vanderbilt University Medical Center",
       "Role": "Data Platform Engineer",
       "Timeframe": "2020-10 – 2023-02",
+      "ImpactMetric": "100% parity",
+      "ImpactLabel": "~10 platform repos",
       "Domains": [
         "Containers & Serverless",
         "CI/CD & DevOps",
@@ -1029,6 +1095,8 @@
       "Company": "Vanderbilt University Medical Center",
       "Role": "Data Platform Engineer",
       "Timeframe": "2020-10 – 2023-02",
+      "ImpactMetric": "Least privilege",
+      "ImpactLabel": "6 core deployments",
       "Domains": [
         "Security & IAM",
         "APIs & Services",
@@ -1061,6 +1129,8 @@
       "Company": "Vanderbilt University Medical Center",
       "Role": "Data Platform Engineer",
       "Timeframe": "2020-10 – 2023-02",
+      "ImpactMetric": "6+ products",
+      "ImpactLabel": "shared Python SDK",
       "Domains": [
         "SDKs & Frameworks",
         "Platform Engineering",
@@ -1091,6 +1161,8 @@
       "Company": "Vanderbilt University Medical Center",
       "Role": "Senior Data Platform Engineer",
       "Timeframe": "2023-02 – 2024-08",
+      "ImpactMetric": "~50 engineers",
+      "ImpactLabel": "IaC conference talk",
       "Domains": [
         "Infrastructure as Code (IaC)",
         "CI/CD & DevOps",
@@ -1119,6 +1191,8 @@
       "Company": "Vanderbilt University Medical Center",
       "Role": "Senior Data Platform Engineer",
       "Timeframe": "2023-02 – 2024-08",
+      "ImpactMetric": "100% auditable",
+      "ImpactLabel": "grant back-billing",
       "Domains": [
         "Cost & Efficiency Optimization",
         "Analytics & BI",
@@ -1152,6 +1226,8 @@
       "Company": "Vanderbilt University Medical Center",
       "Role": "Senior Data Platform Engineer",
       "Timeframe": "2023-02 – 2024-08",
+      "ImpactMetric": "8,000+ assets",
+      "ImpactLabel": "zero-downtime UC",
       "Domains": [
         "Security & IAM",
         "Data Engineering & ELT",
@@ -1184,6 +1260,8 @@
       "Company": "Vanderbilt University Medical Center",
       "Role": "Senior Data Platform Engineer",
       "Timeframe": "2023-02 – 2024-08",
+      "ImpactMetric": "−80% build time",
+      "ImpactLabel": "25 min → 5 min",
       "Domains": [
         "CI/CD & DevOps",
         "Containers & Serverless",
@@ -1217,6 +1295,8 @@
       "Company": "Vanderbilt University Medical Center",
       "Role": "Data Platform Engineer",
       "Timeframe": "2020-10 – 2023-02",
+      "ImpactMetric": ">90% accuracy",
+      "ImpactLabel": "millions of addresses",
       "Domains": [
         "Data Engineering & ELT",
         "Analytics & BI",
@@ -1247,6 +1327,8 @@
       "Company": "Vanderbilt University Medical Center",
       "Role": "Senior Data Platform Engineer",
       "Timeframe": "2023-02 – 2024-08",
+      "ImpactMetric": "$500k+ value",
+      "ImpactLabel": "first prod MLOps",
       "Domains": [
         "ML & AI Systems",
         "Platform Engineering",
@@ -1270,7 +1352,7 @@
       "Challenge": "Although VUMC operated a mature Azure Databricks data lakehouse for BI and research, it had zero production MLOps or model serving infrastructure—preventing clinical researchers from promoting high-impact models (such as predicting and reducing unnecessary pre-surgery blood testing) into enterprise clinical applications.",
       "Action": "I designed and implemented VUMC's inaugural enterprise MLOps ecosystem and model SDLC strategy on Azure Databricks, codifying technical governance, Unity Catalog Model Registry / MLflow workflows, environment abstractions for structured dev -> prod promotion, and Terraform-backed Databricks Model Serving endpoints.",
       "Result": "Enabled production ML model serving at VUMC for the first time, realizing $500k+ in indirect annual value from a single launched clinical use case while unlocking a multi-million-dollar projected pipeline of additional research models.",
-      "Pin": false
+      "Pin": true
     },
     {
       "Id": "42",
@@ -1278,6 +1360,8 @@
       "Company": "Vanderbilt University Medical Center",
       "Role": "Data Platform Engineer",
       "Timeframe": "2020-10 – 2023-02",
+      "ImpactMetric": "−95% latency",
+      "ImpactLabel": "days → minutes",
       "Domains": [
         "Data Engineering & ELT",
         "APIs & Services",
@@ -1310,6 +1394,8 @@
       "Company": "Vanderbilt University Medical Center",
       "Role": "Senior Data Platform Engineer",
       "Timeframe": "2023-02 – 2024-08",
+      "ImpactMetric": "8,000+ assets",
+      "ImpactLabel": "per-table unit cost",
       "Domains": [
         "Cost & Efficiency Optimization",
         "Analytics & BI",
@@ -1340,6 +1426,8 @@
       "Company": "Vanderbilt University Medical Center",
       "Role": "Senior Data Platform Engineer",
       "Timeframe": "2023-02 – 2024-08",
+      "ImpactMetric": "8,000+ assets",
+      "ImpactLabel": "~1 hr JSON PR",
       "Domains": [
         "Data Engineering & ELT",
         "System Architecture",
@@ -1375,6 +1463,8 @@
       "Company": "Vanderbilt University Medical Center",
       "Role": "Senior Data Platform Engineer",
       "Timeframe": "2023-02 – 2024-08",
+      "ImpactMetric": "~30 stakeholders",
+      "ImpactLabel": "architecture talk",
       "Domains": [
         "Data Engineering & ELT",
         "Platform Engineering",
@@ -1404,6 +1494,8 @@
       "Company": "Vanderbilt University Medical Center",
       "Role": "Senior Data Platform Engineer",
       "Timeframe": "2023-02 – 2024-08",
+      "ImpactMetric": "+25% team size",
+      "ImpactLabel": "~6 → ~9 engineers",
       "Domains": [
         "Platform Engineering",
         "Developer Experience (DevEx)"
@@ -1426,6 +1518,8 @@
       "Company": "Vanderbilt University Medical Center",
       "Role": "Senior Data Platform Engineer",
       "Timeframe": "2023-02 – 2024-08",
+      "ImpactMetric": "Zero standing admin",
+      "ImpactLabel": "JIT Azure PIM",
       "Domains": [
         "Security & IAM",
         "Cloud & Compute",
@@ -1453,6 +1547,8 @@
       "Company": "Vanderbilt University Medical Center",
       "Role": "Data Platform Engineer",
       "Timeframe": "2020-10 – 2023-02",
+      "ImpactMetric": "PowerShell CLI",
+      "ImpactLabel": "6-person ops team",
       "Domains": [
         "Developer Experience (DevEx)",
         "Platform Engineering",
@@ -1482,6 +1578,8 @@
       "Company": "Vanderbilt University Medical Center",
       "Role": "Data Platform Engineer",
       "Timeframe": "2020-10 – 2023-02",
+      "ImpactMetric": "0 blind spots",
+      "ImpactLabel": "meta-monitoring",
       "Domains": [
         "Observability & Reliability",
         "Containers & Serverless",
@@ -1512,6 +1610,8 @@
       "Company": "Vanderbilt University Medical Center",
       "Role": "Data Platform Engineer",
       "Timeframe": "2020-10 – 2023-02",
+      "ImpactMetric": "Spatial SQL",
+      "ImpactLabel": "hospital capacity",
       "Domains": [
         "Data Engineering & ELT",
         "Analytics & BI",
@@ -1544,6 +1644,8 @@
       "Company": "Vanderbilt University Medical Center",
       "Role": "Data Platform Engineer",
       "Timeframe": "2020-10 – 2023-02",
+      "ImpactMetric": "30,000+ resources",
+      "ImpactLabel": "100+ workspaces",
       "Domains": [
         "Infrastructure as Code (IaC)",
         "Cloud & Compute",

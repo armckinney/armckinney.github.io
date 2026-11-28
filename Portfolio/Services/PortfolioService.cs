@@ -6,56 +6,93 @@ namespace Portfolio.Services;
 public class PortfolioService
 {
     private readonly HttpClient _http;
+    private Task<List<ProjectModel>>? _projectsTask;
+    private Task<List<TechnologyModel>>? _technologiesTask;
+    private Task<List<AchievementModel>>? _achievementsTask;
+    private Task<ConfigModel>? _configTask;
 
     public PortfolioService(HttpClient http)
     {
         _http = http;
     }
 
-    public async Task<List<ProjectModel>> GetProjectsAsync()
+    public Task<List<ProjectModel>> GetProjectsAsync()
     {
-        var data = await _http.GetFromJsonAsync<ProjectsData>("data/projects.json");
-        return data?.Projects ?? new List<ProjectModel>();
+        _projectsTask ??= LoadProjectsAsync();
+        return _projectsTask;
     }
 
-    public async Task<List<TechnologyModel>> GetTechnologiesAsync()
+    public Task<List<TechnologyModel>> GetTechnologiesAsync()
     {
-        var data = await _http.GetFromJsonAsync<TechnologiesData>("data/technologies.json");
-        return data?.Technologies ?? new List<TechnologyModel>();
+        _technologiesTask ??= LoadTechnologiesAsync();
+        return _technologiesTask;
     }
-    
-    public async Task<List<AchievementModel>> GetAchievementsAsync()
+
+    public Task<List<AchievementModel>> GetAchievementsAsync()
     {
-        try 
+        _achievementsTask ??= LoadAchievementsAsync();
+        return _achievementsTask;
+    }
+
+    public Task<ConfigModel> GetConfigAsync()
+    {
+        _configTask ??= LoadConfigAsync();
+        return _configTask;
+    }
+
+    private async Task<List<ProjectModel>> LoadProjectsAsync()
+    {
+        try
+        {
+            var data = await _http.GetFromJsonAsync<ProjectsData>("data/projects.json");
+            return data?.Projects ?? new List<ProjectModel>();
+        }
+        catch (HttpRequestException)
+        {
+            return new List<ProjectModel>();
+        }
+    }
+
+    private async Task<List<TechnologyModel>> LoadTechnologiesAsync()
+    {
+        try
+        {
+            var data = await _http.GetFromJsonAsync<TechnologiesData>("data/technologies.json");
+            return data?.Technologies ?? new List<TechnologyModel>();
+        }
+        catch (HttpRequestException)
+        {
+            return new List<TechnologyModel>();
+        }
+    }
+
+    private async Task<List<AchievementModel>> LoadAchievementsAsync()
+    {
+        try
         {
             var data = await _http.GetFromJsonAsync<AchievementsData>("data/achievements.json");
             return data?.Achievements ?? new List<AchievementModel>();
         }
-        catch(HttpRequestException) 
+        catch (HttpRequestException)
         {
             return new List<AchievementModel>();
         }
     }
 
-    private class ProjectsData { public List<ProjectModel> Projects { get; set; } = new(); }
-    private class TechnologiesData { public List<TechnologyModel> Technologies { get; set; } = new(); }
-    private class AchievementsData { public List<AchievementModel> Achievements { get; set; } = new(); }
-
-    private ConfigModel? _config;
-
-    public async Task<ConfigModel> GetConfigAsync()
+    private async Task<ConfigModel> LoadConfigAsync()
     {
-        if (_config != null) return _config;
-        
-        try 
+        try
         {
-            _config = await _http.GetFromJsonAsync<ConfigModel>("data/config.json");
+            var data = await _http.GetFromJsonAsync<ConfigModel>("data/config.json");
+            return data ?? new ConfigModel();
         }
-        catch(HttpRequestException) 
+        catch (HttpRequestException)
         {
-            _config = new ConfigModel();
+            return new ConfigModel();
         }
-
-        return _config ?? new ConfigModel();
     }
+
+    private sealed class ProjectsData { public List<ProjectModel> Projects { get; set; } = new(); }
+    private sealed class TechnologiesData { public List<TechnologyModel> Technologies { get; set; } = new(); }
+    private sealed class AchievementsData { public List<AchievementModel> Achievements { get; set; } = new(); }
 }

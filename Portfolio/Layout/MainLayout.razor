@@ -1,18 +1,21 @@
 @inherits LayoutComponentBase
+@using Portfolio.Components.Common
 @inject Portfolio.Services.LayoutState LayoutState
 @inject IJSRuntime JS
-@implements IDisposable
+@implements IAsyncDisposable
 
-<div class="transition-colors">
+<div class="app-shell">
     <Header />
-    <main>
+    <main class="app-main">
         @Body
     </main>
     <Footer />
+    <GlobalSearchModal />
 </div>
 
 @code {
     private string? _lastAppliedTheme;
+    private DotNetObjectReference<MainLayout>? _dotNetRef;
 
     protected override void OnInitialized()
     {
@@ -27,7 +30,22 @@
             _lastAppliedTheme = savedTheme;
             LayoutState.SetTheme(savedTheme);
             await JS.InvokeVoidAsync("setTheme", LayoutState.Theme);
+
+            _dotNetRef = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("registerGlobalShortcuts", _dotNetRef);
         }
+    }
+
+    [JSInvokable]
+    public void OnCommandPaletteShortcut()
+    {
+        LayoutState.ToggleCommandPalette();
+    }
+
+    [JSInvokable]
+    public void OnEscapeShortcut()
+    {
+        LayoutState.NotifyEscape();
     }
 
     private void OnStateChanged()
@@ -40,8 +58,19 @@
         StateHasChanged();
     }
 
-    public void Dispose()
+    public async ValueTask DisposeAsync()
     {
         LayoutState.OnChange -= OnStateChanged;
+        if (_dotNetRef != null)
+        {
+            try
+            {
+                await JS.InvokeVoidAsync("unregisterGlobalShortcuts");
+            }
+            catch (JSDisconnectedException)
+            {
+            }
+            _dotNetRef.Dispose();
+        }
     }
 }

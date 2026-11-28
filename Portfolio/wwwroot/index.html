@@ -1,23 +1,30 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
-    <title>Andrew McKinney</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Andrew McKinney — Data &amp; ML Platform Architecture. Interactive portfolio of work achievements, open-source projects, and technologies." />
+    <title>Andrew McKinney — Data &amp; ML Platform Engineering</title>
     <base href="/" />
     <link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="favicon/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="favicon/favicon-16x16.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="favicon/favicon-16x16.png">
     <link rel="manifest" href="favicon/site.webmanifest">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
     <script>
         (function () {
-            var saved = localStorage.getItem('portfolio-theme');
-            document.documentElement.setAttribute(
-                'data-theme',
-                saved === 'dracula' ? 'dracula' : 'one-dark-pro'
-            );
+            try {
+                var saved = localStorage.getItem('portfolio-theme');
+                var theme = saved === 'light' ? 'light' : 'dark';
+                document.documentElement.setAttribute('data-theme', theme);
+                document.documentElement.style.colorScheme = theme;
+            } catch (e) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                document.documentElement.style.colorScheme = 'dark';
+            }
         })();
     </script>
     <link href="css/app.css" rel="stylesheet" />
@@ -28,8 +35,8 @@
 <body>
     <div id="app">
         <div class="loading-container">
+            <div class="loading-monogram">AM</div>
             <div class="loading-bar"></div>
-            <div class="loading-text">Loading...</div>
         </div>
     </div>
 

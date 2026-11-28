@@ -1,0 +1,112 @@
+.detail-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 85;
+    background-color: var(--backdrop-bg);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0;
+}
+
+@media (min-width: 48rem) {
+    .detail-modal-backdrop {
+        align-items: center;
+        padding: 1.5rem;
+    }
+}
+
+.detail-modal-sheet {
+    width: 100%;
+    max-width: 48rem;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    box-shadow: var(--shadow-modal);
+    overflow: hidden;
+    animation: modalSlideUp 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (min-width: 48rem) {
+    .detail-modal-sheet {
+        border-radius: var(--radius-xl);
+        max-height: 86vh;
+    }
+}
+
+.detail-modal-handle {
+    width: 2.5rem;
+    height: 0.25rem;
+    border-radius: var(--radius-full);
+    background-color: var(--border-strong);
+    margin: 0.65rem auto 0;
+}
+
+@media (min-width: 48rem) {
+    .detail-modal-handle {
+        display: none;
+    }
+}
+
+.detail-modal-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.detail-counter {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+.detail-close-btn {
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--radius-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary);
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+    transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.detail-close-btn:hover {
+    color: var(--text-primary);
+    border-color: var(--accent-border);
+}
+
+.detail-modal-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1.25rem 1.25rem 1.5rem;
+}
+
+@media (min-width: 48rem) {
+    .detail-modal-body {
+        padding: 1.5rem 1.75rem 1.75rem;
+    }
+}
+
+.detail-modal-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.85rem 1.25rem;
+    border-top: 1px solid var(--border-color);
+    background-color: var(--bg-primary);
+}
+
+.detail-modal-nav button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}

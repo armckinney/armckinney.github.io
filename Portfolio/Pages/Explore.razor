@@ -1,0 +1,1153 @@
+@page "/explore"
+@using Portfolio.Models
+@using Portfolio.Services
+@using Portfolio.Components.Common
+@using Portfolio.Components.Explorer
+@inject PortfolioService PortfolioService
+@inject LayoutState LayoutState
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+
+<PageTitle>Explorer — Andrew McKinney</PageTitle>
+
+<section class="explore-page">
+    <div class="container explore-shell">
+        <!-- TOP COMMAND STRIP -->
+        <div class="command-bar surface-card">
+            <div class="command-top-row">
+                <!-- Mode Tabs -->
+                <div class="mode-tabs" role="tablist" aria-label="Explorer sections">
+                    <button type="button"
+                            role="tab"
+                            aria-selected="@(ActiveTab == "achievements")"
+                            class="mode-tab @(ActiveTab == "achievements" ? "active" : "")"
+                            @onclick='() => SwitchTab("achievements")'>
+                        <span>Achievements</span>
+                        <span class="tab-count mono">@AllAchievements.Count</span>
+                    </button>
+                    <button type="button"
+                            role="tab"
+                            aria-selected="@(ActiveTab == "projects")"
+                            class="mode-tab @(ActiveTab == "projects" ? "active" : "")"
+                            @onclick='() => SwitchTab("projects")'>
+                        <span>Projects</span>
+                        <span class="tab-count mono">@AllProjects.Count</span>
+                    </button>
+                    <button type="button"
+                            role="tab"
+                            aria-selected="@(ActiveTab == "technologies")"
+                            class="mode-tab @(ActiveTab == "technologies" ? "active" : "")"
+                            @onclick='() => SwitchTab("technologies")'>
+                        <span>Technologies</span>
+                        <span class="tab-count mono">@AllTechnologies.Count</span>
+                    </button>
+                </div>
+
+                <!-- Live Search Input -->
+                <div class="command-search-wrap">
+                    <Icon Name="search" Class="command-search-icon w-4 h-4" />
+                    <input type="text"
+                           class="command-search-input"
+                           placeholder="@SearchPlaceholder"
+                           @bind="SearchQuery"
+                           @bind:event="oninput"
+                           @bind:after="EnsureValidSelection" />
+                    @if (!string.IsNullOrEmpty(SearchQuery))
+                    {
+                        <button type="button"
+                                class="search-clear-btn"
+                                @onclick="ClearSearch"
+                                aria-label="Clear search">
+                            <Icon Name="x" Class="w-3 h-3" />
+                        </button>
+                    }
+                </div>
+            </div>
+
+            <!-- Facet Trigger Row -->
+            <div class="facet-row">
+                @if (ActiveTab == "achievements")
+                {
+                    <!-- Company Logo Pills -->
+                    <div class="facet-group">
+                        <button type="button"
+                                class="pill pill-clickable @(ActiveCompany == null ? "pill-active" : "")"
+                                @onclick="() => SetCompany(null)">
+                            All
+                        </button>
+                        <button type="button"
+                                class="pill pill-clickable @(ActiveCompany == "DraftKings, Inc." ? "pill-active" : "")"
+                                @onclick='() => ToggleCompany("DraftKings, Inc.")'>
+                            <CompanyLogo Company="DraftKings" Size="15" />
+                            <span>DraftKings</span>
+                        </button>
+                        <button type="button"
+                                class="pill pill-clickable @(ActiveCompany == "Vanderbilt University Medical Center" ? "pill-active" : "")"
+                                @onclick='() => ToggleCompany("Vanderbilt University Medical Center")'>
+                            <CompanyLogo Company="VUMC" Size="15" />
+                            <span>VUMC</span>
+                        </button>
+                    </div>
+
+                    <span class="facet-divider" aria-hidden="true"></span>
+
+                    <!-- Modal Filter Triggers (Domains, Technologies, Behaviors) -->
+                    <div class="facet-group">
+                        <button type="button"
+                                class="filter-trigger @(SelectedDomains.Count > 0 ? "active" : "")"
+                                @onclick='() => OpenFilterModal("domains")'>
+                            <span>Domains</span>
+                            @if (SelectedDomains.Count > 0)
+                            {
+                                <span class="trigger-count mono">@SelectedDomains.Count</span>
+                            }
+                            <span class="trigger-plus" aria-hidden="true">+</span>
+                        </button>
+
+                        <button type="button"
+                                class="filter-trigger @(SelectedTechs.Count > 0 ? "active" : "")"
+                                @onclick='() => OpenFilterModal("technologies")'>
+                            <span>Technologies</span>
+                            @if (SelectedTechs.Count > 0)
+                            {
+                                <span class="trigger-count mono">@SelectedTechs.Count</span>
+                            }
+                            <span class="trigger-plus" aria-hidden="true">+</span>
+                        </button>
+
+                        <button type="button"
+                                class="filter-trigger @(SelectedBehaviors.Count > 0 ? "active" : "")"
+                                @onclick='() => OpenFilterModal("behaviors")'>
+                            <span>Behaviors</span>
+                            @if (SelectedBehaviors.Count > 0)
+                            {
+                                <span class="trigger-count mono">@SelectedBehaviors.Count</span>
+                            }
+                            <span class="trigger-plus" aria-hidden="true">+</span>
+                        </button>
+                    </div>
+                }
+                else if (ActiveTab == "projects")
+                {
+                    <div class="facet-group">
+                        <button type="button"
+                                class="filter-trigger @(SelectedProjectDomains.Count > 0 ? "active" : "")"
+                                @onclick='() => OpenFilterModal("project-domains")'>
+                            <span>Domains</span>
+                            @if (SelectedProjectDomains.Count > 0)
+                            {
+                                <span class="trigger-count mono">@SelectedProjectDomains.Count</span>
+                            }
+                            <span class="trigger-plus" aria-hidden="true">+</span>
+                        </button>
+
+                        <button type="button"
+                                class="filter-trigger @(SelectedProjectTechs.Count > 0 ? "active" : "")"
+                                @onclick='() => OpenFilterModal("project-technologies")'>
+                            <span>Technologies</span>
+                            @if (SelectedProjectTechs.Count > 0)
+                            {
+                                <span class="trigger-count mono">@SelectedProjectTechs.Count</span>
+                            }
+                            <span class="trigger-plus" aria-hidden="true">+</span>
+                        </button>
+
+                        <button type="button"
+                                class="pill pill-clickable @(FlagshipsOnly ? "pill-active" : "")"
+                                @onclick="ToggleFlagshipsOnly">
+                            Flagships only
+                        </button>
+                    </div>
+                }
+                else
+                {
+                    <div class="facet-group">
+                        <button type="button"
+                                class="pill pill-clickable @(ActiveTechCategory == null ? "pill-active" : "")"
+                                @onclick="() => ActiveTechCategory = null">
+                            All Categories
+                        </button>
+                        @foreach (var cat in TechCategories)
+                        {
+                            <button type="button"
+                                    class="pill pill-clickable @(ActiveTechCategory == cat ? "pill-active" : "")"
+                                    @onclick="() => ActiveTechCategory = ActiveTechCategory == cat ? null : cat">
+                                @cat
+                            </button>
+                        }
+                    </div>
+                }
+
+                <div class="facet-meta mono">
+                    <span>@ResultSummary</span>
+                    @if (IsDesktop && ActiveTab != "technologies")
+                    {
+                        <span class="key-hint">↑ / ↓ to navigate</span>
+                    }
+                </div>
+            </div>
+
+            <!-- Removable Active Filter Chips -->
+            @if (HasActiveFilters)
+            {
+                <div class="active-chips-row">
+                    @if (ActiveTab == "achievements")
+                    {
+                        @if (ActiveCompany != null)
+                        {
+                            <button type="button" class="pill pill-active pill-clickable" @onclick="() => SetCompany(null)">
+                                @(ActiveCompany.Contains("DraftKings") ? "DraftKings" : "VUMC") ×
+                            </button>
+                        }
+                        @foreach (var d in SelectedDomains.OrderBy(x => x))
+                        {
+                            <button type="button" class="pill pill-active pill-clickable" @onclick="() => ToggleDomain(d)">
+                                Domain: @d ×
+                            </button>
+                        }
+                        @foreach (var t in SelectedTechs.OrderBy(x => x))
+                        {
+                            <button type="button" class="pill pill-active pill-clickable mono" @onclick="() => ToggleTech(t)">
+                                @t ×
+                            </button>
+                        }
+                        @foreach (var b in SelectedBehaviors.OrderBy(x => x))
+                        {
+                            <button type="button" class="pill pill-active pill-clickable" @onclick="() => ToggleBehavior(b)">
+                                Behavior: @b ×
+                            </button>
+                        }
+                    }
+                    else if (ActiveTab == "projects")
+                    {
+                        @foreach (var d in SelectedProjectDomains.OrderBy(x => x))
+                        {
+                            <button type="button" class="pill pill-active pill-clickable" @onclick="() => ToggleProjectDomain(d)">
+                                Domain: @d ×
+                            </button>
+                        }
+                        @foreach (var t in SelectedProjectTechs.OrderBy(x => x))
+                        {
+                            <button type="button" class="pill pill-active pill-clickable mono" @onclick="() => ToggleProjectTech(t)">
+                                @t ×
+                            </button>
+                        }
+                        @if (FlagshipsOnly)
+                        {
+                            <button type="button" class="pill pill-active pill-clickable" @onclick="ToggleFlagshipsOnly">
+                                Flagships only ×
+                            </button>
+                        }
+                    }
+
+                    <button type="button" class="clear-all-link" @onclick="ClearAllFilters">
+                        Clear all
+                    </button>
+                </div>
+            }
+        </div>
+
+        <!-- MAIN WORKSPACE BODY -->
+        @if (ActiveTab == "achievements")
+        {
+            var list = FilteredAchievements.ToList();
+            var activeAch = list.FirstOrDefault(a => a.Id == SelectedAchievementId) ?? list.FirstOrDefault();
+
+            <div class="split-workspace surface-card">
+                <!-- Master List -->
+                <div class="master-pane" role="listbox" aria-label="Work achievements list">
+                    @if (list.Any())
+                    {
+                        @foreach (var item in list)
+                        {
+                            var isSelected = activeAch != null && activeAch.Id == item.Id;
+                            <button type="button"
+                                    role="option"
+                                    aria-selected="@isSelected"
+                                    class="master-row @(isSelected ? "selected" : "")"
+                                    @onclick="() => OnAchievementRowClick(item)">
+                                <div class="master-row-icon">
+                                    <CompanyLogo Company="@item.Company" Size="20" />
+                                </div>
+                                <div class="master-row-content">
+                                    <div class="master-row-title">@item.Title</div>
+                                    <div class="master-row-sub">
+                                        <span>@item.ShortCompany</span>
+                                        @if (!string.IsNullOrEmpty(item.ImpactMetric))
+                                        {
+                                            <span class="sub-dot">·</span>
+                                            <span class="sub-metric mono">@item.ImpactMetric</span>
+                                        }
+                                    </div>
+                                </div>
+                                <span class="mobile-row-arrow mono" aria-hidden="true">↗</span>
+                            </button>
+                        }
+                    }
+                    else
+                    {
+                        <div class="empty-state">
+                            <p>No achievements match your current filters.</p>
+                            <button type="button" class="btn btn-ghost btn-sm" @onclick="ClearAllFilters">Reset filters</button>
+                        </div>
+                    }
+                </div>
+
+                <!-- Desktop Live Inspector -->
+                <div class="inspector-pane">
+                    @if (activeAch != null)
+                    {
+                        <AchievementDetailContent Achievement="activeAch"
+                                                  ActiveDomains="SelectedDomains"
+                                                  ActiveBehaviors="SelectedBehaviors"
+                                                  ActiveTechnologies="SelectedTechs"
+                                                  OnDomainClick="ToggleDomain"
+                                                  OnBehaviorClick="ToggleBehavior"
+                                                  OnTechnologyClick="ToggleTech" />
+                    }
+                    else
+                    {
+                        <div class="empty-state">
+                            <p>Select an achievement to inspect its full Challenge / Action / Result story.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Mobile Bottom-Sheet Modal -->
+            <DetailModal IsOpen="@(MobileModalOpen && activeAch != null)"
+                         AriaLabel="Achievement details"
+                         CounterText="@(activeAch != null ? $"{list.FindIndex(x => x.Id == activeAch.Id) + 1} / {list.Count}" : null)"
+                         ShowNavigation="true"
+                         HasPrevious="@(activeAch != null && list.FindIndex(x => x.Id == activeAch.Id) > 0)"
+                         HasNext="@(activeAch != null && list.FindIndex(x => x.Id == activeAch.Id) < list.Count - 1)"
+                         OnPrevious="() => StepSelection(-1)"
+                         OnNext="() => StepSelection(1)"
+                         OnClose="CloseMobileModal">
+                @if (activeAch != null)
+                {
+                    <AchievementDetailContent Achievement="activeAch"
+                                              ActiveDomains="SelectedDomains"
+                                              ActiveBehaviors="SelectedBehaviors"
+                                              ActiveTechnologies="SelectedTechs"
+                                              OnDomainClick="ToggleDomainFromModal"
+                                              OnBehaviorClick="ToggleBehaviorFromModal"
+                                              OnTechnologyClick="ToggleTechFromModal" />
+                }
+            </DetailModal>
+        }
+        else if (ActiveTab == "projects")
+        {
+            var list = FilteredProjects.ToList();
+            var activeProj = list.FirstOrDefault(p => p.Id == SelectedProjectId) ?? list.FirstOrDefault();
+
+            <div class="split-workspace surface-card">
+                <div class="master-pane" role="listbox" aria-label="Personal projects list">
+                    @if (list.Any())
+                    {
+                        @foreach (var project in list)
+                        {
+                            var isSelected = activeProj != null && activeProj.Id == project.Id;
+                            <button type="button"
+                                    role="option"
+                                    aria-selected="@isSelected"
+                                    class="master-row @(isSelected ? "selected" : "")"
+                                    @onclick="() => OnProjectRowClick(project)">
+                                @if (!string.IsNullOrEmpty(project.Image))
+                                {
+                                    <img src="@project.Image" alt="" loading="lazy" class="proj-thumb" />
+                                }
+                                <div class="master-row-content">
+                                    <div class="master-row-title">@project.Title</div>
+                                    <div class="master-row-sub">
+                                        <span class="sub-metric mono">@project.Domain</span>
+                                        @if (project.Technologies.Any())
+                                        {
+                                            <span class="sub-dot">·</span>
+                                            <span>@string.Join(", ", project.Technologies.Take(2))</span>
+                                        }
+                                    </div>
+                                </div>
+                                <span class="mobile-row-arrow mono" aria-hidden="true">↗</span>
+                            </button>
+                        }
+                    }
+                    else
+                    {
+                        <div class="empty-state">
+                            <p>No projects match your current filters.</p>
+                            <button type="button" class="btn btn-ghost btn-sm" @onclick="ClearAllFilters">Reset filters</button>
+                        </div>
+                    }
+                </div>
+
+                <div class="inspector-pane">
+                    @if (activeProj != null)
+                    {
+                        <ProjectDetailContent Project="activeProj"
+                                              ActiveTechnologies="SelectedProjectTechs"
+                                              OnTechnologyClick="ToggleProjectTech" />
+                    }
+                    else
+                    {
+                        <div class="empty-state">
+                            <p>Select a project to inspect its highlights and links.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <DetailModal IsOpen="@(MobileModalOpen && activeProj != null)"
+                         AriaLabel="Project details"
+                         CounterText="@(activeProj != null ? $"{list.FindIndex(x => x.Id == activeProj.Id) + 1} / {list.Count}" : null)"
+                         ShowNavigation="true"
+                         HasPrevious="@(activeProj != null && list.FindIndex(x => x.Id == activeProj.Id) > 0)"
+                         HasNext="@(activeProj != null && list.FindIndex(x => x.Id == activeProj.Id) < list.Count - 1)"
+                         OnPrevious="() => StepSelection(-1)"
+                         OnNext="() => StepSelection(1)"
+                         OnClose="CloseMobileModal">
+                @if (activeProj != null)
+                {
+                    <ProjectDetailContent Project="activeProj"
+                                          ActiveTechnologies="SelectedProjectTechs"
+                                          OnTechnologyClick="ToggleProjectTechFromModal" />
+                }
+            </DetailModal>
+        }
+        else
+        {
+            <!-- TECHNOLOGIES TAB: Grouped Interactive Matrix + Cross-Ref Inspector -->
+            var techGroups = FilteredTechnologies.GroupBy(t => t.Category).ToList();
+            var activeTech = AllTechnologies.FirstOrDefault(t => t.Name.Equals(SelectedTechName, StringComparison.OrdinalIgnoreCase))
+                             ?? FilteredTechnologies.FirstOrDefault();
+
+            <div class="split-workspace surface-card">
+                <div class="master-pane tech-master-pane">
+                    @if (techGroups.Any())
+                    {
+                        @foreach (var group in techGroups)
+                        {
+                            <div class="tech-group-block">
+                                <div class="tech-group-heading mono">@group.Key</div>
+                                <div class="tech-group-pills">
+                                    @foreach (var tech in group)
+                                    {
+                                        var usage = GetTechUsageCount(tech.Name);
+                                        var isSelected = activeTech != null && activeTech.Name.Equals(tech.Name, StringComparison.OrdinalIgnoreCase);
+                                        <button type="button"
+                                                class="pill pill-clickable @(isSelected ? "pill-active" : "")"
+                                                @onclick="() => OnTechClick(tech)">
+                                            <span>@tech.Name</span>
+                                            @if (usage > 0)
+                                            {
+                                                <span class="tech-usage mono">@usage</span>
+                                            }
+                                        </button>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="empty-state">
+                            <p>No technologies match "@SearchQuery".</p>
+                        </div>
+                    }
+                </div>
+
+                <div class="inspector-pane">
+                    @if (activeTech != null)
+                    {
+                        @RenderTechInspector(activeTech)
+                    }
+                </div>
+            </div>
+
+            <DetailModal IsOpen="@(MobileModalOpen && activeTech != null)"
+                         AriaLabel="Technology cross-reference"
+                         OnClose="CloseMobileModal">
+                @if (activeTech != null)
+                {
+                    @RenderTechInspector(activeTech)
+                }
+            </DetailModal>
+        }
+    </div>
+
+    <!-- SEARCHABLE MULTI-SELECT FILTER PICKER MODAL -->
+    <FilterPickerModal IsOpen="@(ActiveFilterModal != null)"
+                       Title="@FilterModalTitle"
+                       Options="@CurrentFilterModalOptions"
+                       SelectedValues="@CurrentFilterModalSelection"
+                       OnToggle="HandleFilterModalToggle"
+                       OnClear="HandleFilterModalClear"
+                       OnClose="CloseFilterModal" />
+</section>
+
+@code {
+    [Parameter] public string? InitialTab { get; set; }
+
+    [SupplyParameterFromQuery(Name = "tab")] public string? QueryTab { get; set; }
+    [SupplyParameterFromQuery(Name = "q")] public string? QuerySearch { get; set; }
+    [SupplyParameterFromQuery(Name = "company")] public string? QueryCompany { get; set; }
+    [SupplyParameterFromQuery(Name = "domain")] public string? QueryDomain { get; set; }
+    [SupplyParameterFromQuery(Name = "tech")] public string? QueryTech { get; set; }
+    [SupplyParameterFromQuery(Name = "behavior")] public string? QueryBehavior { get; set; }
+    [SupplyParameterFromQuery(Name = "id")] public string? QueryId { get; set; }
+
+    private List<AchievementModel> AllAchievements = new();
+    private List<ProjectModel> AllProjects = new();
+    private List<TechnologyModel> AllTechnologies = new();
+
+    private string ActiveTab = "achievements";
+    private string SearchQuery = "";
+    private string? ActiveCompany;
+    private HashSet<string> SelectedDomains = new(StringComparer.OrdinalIgnoreCase);
+    private HashSet<string> SelectedTechs = new(StringComparer.OrdinalIgnoreCase);
+    private HashSet<string> SelectedBehaviors = new(StringComparer.OrdinalIgnoreCase);
+
+    private HashSet<string> SelectedProjectDomains = new(StringComparer.OrdinalIgnoreCase);
+    private HashSet<string> SelectedProjectTechs = new(StringComparer.OrdinalIgnoreCase);
+    private bool FlagshipsOnly;
+    private string? ActiveTechCategory;
+
+    private string? SelectedAchievementId;
+    private string? SelectedProjectId;
+    private string? SelectedTechName;
+
+    private string? ActiveFilterModal;
+    private bool MobileModalOpen;
+    private bool IsDesktop = true;
+
+    private DotNetObjectReference<Explore>? _dotNetRef;
+    private string _lastAppliedQuerySignature = "";
+
+    private IEnumerable<string> TechCategories => AllTechnologies.Select(t => t.Category).Distinct();
+
+    private string SearchPlaceholder => ActiveTab switch
+    {
+        "projects" => "Search 23 projects by title, domain, or technology...",
+        "technologies" => "Search 90 technologies or categories...",
+        _ => "Search 51 achievements, metrics, challenges, or technologies..."
+    };
+
+    private IEnumerable<AchievementModel> FilteredAchievements =>
+        AllAchievements.Where(a =>
+            (string.IsNullOrWhiteSpace(SearchQuery) ||
+             a.Title.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase) ||
+             a.Company.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase) ||
+             a.Role.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase) ||
+             (a.ImpactMetric?.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase) ?? false) ||
+             a.Challenge.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase) ||
+             a.Action.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase) ||
+             a.Result.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase) ||
+             a.Technologies.Any(t => t.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase)) ||
+             a.Domains.Any(d => d.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase)) ||
+             a.Principles.Any(p => p.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase))) &&
+            (ActiveCompany == null || a.Company.Equals(ActiveCompany, StringComparison.OrdinalIgnoreCase)) &&
+            (SelectedDomains.Count == 0 || a.Domains.Any(d => SelectedDomains.Contains(d))) &&
+            (SelectedTechs.Count == 0 || a.Technologies.Any(t => SelectedTechs.Contains(t))) &&
+            (SelectedBehaviors.Count == 0 || a.Principles.Any(p => SelectedBehaviors.Contains(p)))
+        );
+
+    private IEnumerable<ProjectModel> FilteredProjects =>
+        AllProjects.Where(p =>
+            (!FlagshipsOnly || p.Pin) &&
+            (string.IsNullOrWhiteSpace(SearchQuery) ||
+             p.Title.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase) ||
+             p.Domain.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase) ||
+             p.Description.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase) ||
+             p.Technologies.Any(t => t.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase)) ||
+             p.Highlights.Any(h => h.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase))) &&
+            (SelectedProjectDomains.Count == 0 || SelectedProjectDomains.Contains(p.Domain)) &&
+            (SelectedProjectTechs.Count == 0 || p.Technologies.Any(t => SelectedProjectTechs.Contains(t)))
+        );
+
+    private IEnumerable<TechnologyModel> FilteredTechnologies =>
+        AllTechnologies.Where(t =>
+            (ActiveTechCategory == null || t.Category.Equals(ActiveTechCategory, StringComparison.OrdinalIgnoreCase)) &&
+            (string.IsNullOrWhiteSpace(SearchQuery) ||
+             t.Name.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase) ||
+             t.Category.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase))
+        );
+
+    private string ResultSummary => ActiveTab switch
+    {
+        "projects" => $"{FilteredProjects.Count()} / {AllProjects.Count}",
+        "technologies" => $"{FilteredTechnologies.Count()} / {AllTechnologies.Count}",
+        _ => $"{FilteredAchievements.Count()} / {AllAchievements.Count}"
+    };
+
+    private bool HasActiveFilters => ActiveTab switch
+    {
+        "projects" => SelectedProjectDomains.Count > 0 || SelectedProjectTechs.Count > 0 || FlagshipsOnly,
+        "technologies" => ActiveTechCategory != null,
+        _ => ActiveCompany != null || SelectedDomains.Count > 0 || SelectedTechs.Count > 0 || SelectedBehaviors.Count > 0
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        LayoutState.OnEscapePressed += HandleEscape;
+        var aTask = PortfolioService.GetAchievementsAsync();
+        var pTask = PortfolioService.GetProjectsAsync();
+        var tTask = PortfolioService.GetTechnologiesAsync();
+        await Task.WhenAll(aTask, pTask, tTask);
+
+        AllAchievements = await aTask;
+        AllProjects = await pTask;
+        AllTechnologies = await tTask;
+
+        ApplyIncomingQuery();
+        EnsureValidSelection();
+    }
+
+    protected override void OnParametersSet()
+    {
+        var sig = $"{InitialTab}|{QueryTab}|{QuerySearch}|{QueryCompany}|{QueryDomain}|{QueryTech}|{QueryBehavior}|{QueryId}";
+        if (sig != _lastAppliedQuerySignature)
+        {
+            _lastAppliedQuerySignature = sig;
+            ApplyIncomingQuery();
+            EnsureValidSelection();
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            IsDesktop = await JS.InvokeAsync<bool>("isDesktopViewport");
+            _dotNetRef = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("registerViewportListener", _dotNetRef);
+            await JS.InvokeVoidAsync("registerExploreKeyNav", _dotNetRef);
+            StateHasChanged();
+        }
+    }
+
+    private void ApplyIncomingQuery()
+    {
+        var desiredTab = (QueryTab ?? InitialTab)?.ToLowerInvariant();
+        if (desiredTab is "achievements" or "projects" or "technologies")
+        {
+            ActiveTab = desiredTab;
+        }
+
+        if (!string.IsNullOrWhiteSpace(QuerySearch))
+        {
+            SearchQuery = QuerySearch;
+        }
+
+        if (!string.IsNullOrWhiteSpace(QueryCompany))
+        {
+            ActiveCompany = QueryCompany;
+        }
+
+        if (!string.IsNullOrWhiteSpace(QueryDomain))
+        {
+            if (ActiveTab == "projects")
+            {
+                SelectedProjectDomains.Clear();
+                SelectedProjectDomains.Add(QueryDomain);
+            }
+            else
+            {
+                SelectedDomains.Clear();
+                SelectedDomains.Add(QueryDomain);
+            }
+        }
+
+        if (!string.IsNullOrWhiteSpace(QueryTech))
+        {
+            if (ActiveTab == "projects")
+            {
+                SelectedProjectTechs.Clear();
+                SelectedProjectTechs.Add(QueryTech);
+            }
+            else
+            {
+                SelectedTechs.Clear();
+                SelectedTechs.Add(QueryTech);
+            }
+        }
+
+        if (!string.IsNullOrWhiteSpace(QueryBehavior))
+        {
+            SelectedBehaviors.Clear();
+            SelectedBehaviors.Add(QueryBehavior);
+        }
+
+        if (!string.IsNullOrWhiteSpace(QueryId))
+        {
+            if (ActiveTab == "projects")
+            {
+                SelectedProjectId = QueryId;
+            }
+            else if (ActiveTab == "achievements")
+            {
+                SelectedAchievementId = QueryId;
+            }
+
+            if (!IsDesktop)
+            {
+                MobileModalOpen = true;
+            }
+        }
+    }
+
+    private void EnsureValidSelection()
+    {
+        if (ActiveTab == "achievements")
+        {
+            var list = FilteredAchievements.ToList();
+            if (list.Any() && !list.Any(a => a.Id == SelectedAchievementId))
+            {
+                SelectedAchievementId = list[0].Id;
+            }
+        }
+        else if (ActiveTab == "projects")
+        {
+            var list = FilteredProjects.ToList();
+            if (list.Any() && !list.Any(p => p.Id == SelectedProjectId))
+            {
+                SelectedProjectId = list[0].Id;
+            }
+        }
+        else if (string.IsNullOrEmpty(SelectedTechName) && AllTechnologies.Any())
+        {
+            SelectedTechName = AllTechnologies.FirstOrDefault(t => t.Name == "Databricks")?.Name ?? AllTechnologies[0].Name;
+        }
+    }
+
+    [JSInvokable]
+    public void OnViewportChanged(bool isDesktop)
+    {
+        IsDesktop = isDesktop;
+        if (IsDesktop)
+        {
+            MobileModalOpen = false;
+        }
+        StateHasChanged();
+    }
+
+    [JSInvokable]
+    public void OnArrowNavigate(int delta)
+    {
+        if (ActiveFilterModal != null || LayoutState.IsCommandPaletteOpen)
+        {
+            return;
+        }
+
+        StepSelection(delta);
+        StateHasChanged();
+    }
+
+    private void StepSelection(int delta)
+    {
+        if (ActiveTab == "achievements")
+        {
+            var list = FilteredAchievements.ToList();
+            if (!list.Any()) return;
+            var idx = list.FindIndex(a => a.Id == SelectedAchievementId);
+            var next = Math.Clamp(idx + delta, 0, list.Count - 1);
+            SelectedAchievementId = list[next].Id;
+        }
+        else if (ActiveTab == "projects")
+        {
+            var list = FilteredProjects.ToList();
+            if (!list.Any()) return;
+            var idx = list.FindIndex(p => p.Id == SelectedProjectId);
+            var next = Math.Clamp(idx + delta, 0, list.Count - 1);
+            SelectedProjectId = list[next].Id;
+        }
+    }
+
+    private void SwitchTab(string tab)
+    {
+        ActiveTab = tab;
+        MobileModalOpen = false;
+        ActiveFilterModal = null;
+        EnsureValidSelection();
+    }
+
+    private void ClearSearch()
+    {
+        SearchQuery = "";
+        EnsureValidSelection();
+    }
+
+    private void SetCompany(string? company)
+    {
+        ActiveCompany = company;
+        EnsureValidSelection();
+    }
+
+    private void ToggleCompany(string company)
+    {
+        ActiveCompany = ActiveCompany == company ? null : company;
+        EnsureValidSelection();
+    }
+
+    private void ToggleDomain(string domain)
+    {
+        if (!SelectedDomains.Add(domain)) SelectedDomains.Remove(domain);
+        EnsureValidSelection();
+    }
+
+    private void ToggleBehavior(string behavior)
+    {
+        if (!SelectedBehaviors.Add(behavior)) SelectedBehaviors.Remove(behavior);
+        EnsureValidSelection();
+    }
+
+    private void ToggleTech(string tech)
+    {
+        if (!SelectedTechs.Add(tech)) SelectedTechs.Remove(tech);
+        EnsureValidSelection();
+    }
+
+    private void ToggleDomainFromModal(string domain)
+    {
+        ToggleDomain(domain);
+        MobileModalOpen = false;
+    }
+
+    private void ToggleBehaviorFromModal(string behavior)
+    {
+        ToggleBehavior(behavior);
+        MobileModalOpen = false;
+    }
+
+    private void ToggleTechFromModal(string tech)
+    {
+        ToggleTech(tech);
+        MobileModalOpen = false;
+    }
+
+    private void ToggleProjectDomain(string domain)
+    {
+        if (!SelectedProjectDomains.Add(domain)) SelectedProjectDomains.Remove(domain);
+        EnsureValidSelection();
+    }
+
+    private void ToggleProjectTech(string tech)
+    {
+        if (!SelectedProjectTechs.Add(tech)) SelectedProjectTechs.Remove(tech);
+        EnsureValidSelection();
+    }
+
+    private void ToggleProjectTechFromModal(string tech)
+    {
+        ToggleProjectTech(tech);
+        MobileModalOpen = false;
+    }
+
+    private void ToggleFlagshipsOnly()
+    {
+        FlagshipsOnly = !FlagshipsOnly;
+        EnsureValidSelection();
+    }
+
+    private void ClearAllFilters()
+    {
+        SearchQuery = "";
+        if (ActiveTab == "achievements")
+        {
+            ActiveCompany = null;
+            SelectedDomains.Clear();
+            SelectedTechs.Clear();
+            SelectedBehaviors.Clear();
+        }
+        else if (ActiveTab == "projects")
+        {
+            SelectedProjectDomains.Clear();
+            SelectedProjectTechs.Clear();
+            FlagshipsOnly = false;
+        }
+        else
+        {
+            ActiveTechCategory = null;
+        }
+        EnsureValidSelection();
+    }
+
+    private void OnAchievementRowClick(AchievementModel item)
+    {
+        SelectedAchievementId = item.Id;
+        if (!IsDesktop)
+        {
+            MobileModalOpen = true;
+        }
+    }
+
+    private void OnProjectRowClick(ProjectModel project)
+    {
+        SelectedProjectId = project.Id;
+        if (!IsDesktop)
+        {
+            MobileModalOpen = true;
+        }
+    }
+
+    private void OnTechClick(TechnologyModel tech)
+    {
+        SelectedTechName = tech.Name;
+        if (!IsDesktop)
+        {
+            MobileModalOpen = true;
+        }
+    }
+
+    private void CloseMobileModal() => MobileModalOpen = false;
+
+    // Filter Picker Modal helpers
+    private void OpenFilterModal(string modalKey) => ActiveFilterModal = modalKey;
+    private void CloseFilterModal() => ActiveFilterModal = null;
+
+    private string FilterModalTitle => ActiveFilterModal switch
+    {
+        "domains" or "project-domains" => "Domains",
+        "technologies" or "project-technologies" => "Technologies",
+        "behaviors" => "Behaviors",
+        _ => "Filters"
+    };
+
+    private HashSet<string> CurrentFilterModalSelection => ActiveFilterModal switch
+    {
+        "domains" => SelectedDomains,
+        "technologies" => SelectedTechs,
+        "behaviors" => SelectedBehaviors,
+        "project-domains" => SelectedProjectDomains,
+        "project-technologies" => SelectedProjectTechs,
+        _ => new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    };
+
+    private IReadOnlyList<FilterPickerModal.FilterOption> CurrentFilterModalOptions => ActiveFilterModal switch
+    {
+        "domains" => AllAchievements
+            .SelectMany(a => a.Domains)
+            .GroupBy(d => d, StringComparer.OrdinalIgnoreCase)
+            .Select(g => new FilterPickerModal.FilterOption(g.First(), g.Count()))
+            .OrderByDescending(o => o.Count)
+            .ThenBy(o => o.Value)
+            .ToList(),
+        "technologies" => AllAchievements
+            .SelectMany(a => a.Technologies)
+            .GroupBy(t => t, StringComparer.OrdinalIgnoreCase)
+            .Select(g => new FilterPickerModal.FilterOption(g.First(), g.Count()))
+            .OrderByDescending(o => o.Count)
+            .ThenBy(o => o.Value)
+            .ToList(),
+        "behaviors" => AllAchievements
+            .SelectMany(a => a.Principles)
+            .GroupBy(p => p, StringComparer.OrdinalIgnoreCase)
+            .Select(g => new FilterPickerModal.FilterOption(g.First(), g.Count()))
+            .OrderByDescending(o => o.Count)
+            .ThenBy(o => o.Value)
+            .ToList(),
+        "project-domains" => AllProjects
+            .Select(p => p.Domain)
+            .Where(d => !string.IsNullOrWhiteSpace(d))
+            .GroupBy(d => d, StringComparer.OrdinalIgnoreCase)
+            .Select(g => new FilterPickerModal.FilterOption(g.First(), g.Count()))
+            .OrderByDescending(o => o.Count)
+            .ThenBy(o => o.Value)
+            .ToList(),
+        "project-technologies" => AllProjects
+            .SelectMany(p => p.Technologies)
+            .GroupBy(t => t, StringComparer.OrdinalIgnoreCase)
+            .Select(g => new FilterPickerModal.FilterOption(g.First(), g.Count()))
+            .OrderByDescending(o => o.Count)
+            .ThenBy(o => o.Value)
+            .ToList(),
+        _ => Array.Empty<FilterPickerModal.FilterOption>()
+    };
+
+    private void HandleFilterModalToggle(string value)
+    {
+        switch (ActiveFilterModal)
+        {
+            case "domains": ToggleDomain(value); break;
+            case "technologies": ToggleTech(value); break;
+            case "behaviors": ToggleBehavior(value); break;
+            case "project-domains": ToggleProjectDomain(value); break;
+            case "project-technologies": ToggleProjectTech(value); break;
+        }
+    }
+
+    private void HandleFilterModalClear()
+    {
+        switch (ActiveFilterModal)
+        {
+            case "domains": SelectedDomains.Clear(); break;
+            case "technologies": SelectedTechs.Clear(); break;
+            case "behaviors": SelectedBehaviors.Clear(); break;
+            case "project-domains": SelectedProjectDomains.Clear(); break;
+            case "project-technologies": SelectedProjectTechs.Clear(); break;
+        }
+        EnsureValidSelection();
+    }
+
+    private int GetTechUsageCount(string techName)
+    {
+        var aCount = AllAchievements.Count(a => a.Technologies.Any(t => t.Equals(techName, StringComparison.OrdinalIgnoreCase)));
+        var pCount = AllProjects.Count(p => p.Technologies.Any(t => t.Equals(techName, StringComparison.OrdinalIgnoreCase)));
+        return aCount + pCount;
+    }
+
+    private void JumpToAchievementsByTech(string techName)
+    {
+        MobileModalOpen = false;
+        SearchQuery = "";
+        ActiveCompany = null;
+        SelectedDomains.Clear();
+        SelectedBehaviors.Clear();
+        SelectedTechs.Clear();
+        SelectedTechs.Add(techName);
+        ActiveTab = "achievements";
+        EnsureValidSelection();
+    }
+
+    private void JumpToProjectsByTech(string techName)
+    {
+        MobileModalOpen = false;
+        SearchQuery = "";
+        FlagshipsOnly = false;
+        SelectedProjectDomains.Clear();
+        SelectedProjectTechs.Clear();
+        SelectedProjectTechs.Add(techName);
+        ActiveTab = "projects";
+        EnsureValidSelection();
+    }
+
+    private void OpenRelatedAchievement(AchievementModel item)
+    {
+        SelectedAchievementId = item.Id;
+        ActiveTab = "achievements";
+        MobileModalOpen = !IsDesktop;
+    }
+
+    private void OpenRelatedProject(ProjectModel project)
+    {
+        SelectedProjectId = project.Id;
+        ActiveTab = "projects";
+        MobileModalOpen = !IsDesktop;
+    }
+
+    private RenderFragment RenderTechInspector(TechnologyModel tech) => __builder =>
+    {
+        var relAch = AllAchievements.Where(a => a.Technologies.Any(t => t.Equals(tech.Name, StringComparison.OrdinalIgnoreCase))).ToList();
+        var relProj = AllProjects.Where(p => p.Technologies.Any(t => t.Equals(tech.Name, StringComparison.OrdinalIgnoreCase))).ToList();
+
+        <div class="tech-inspector animate-fade-in">
+            <div class="tech-inspector-header">
+                <div>
+                    <div class="section-eyebrow">@tech.Category</div>
+                    <h2 class="tech-inspector-title">@tech.Name</h2>
+                </div>
+                @if (!string.IsNullOrEmpty(tech.Url))
+                {
+                    <a href="@tech.Url" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">
+                        Docs ↗
+                    </a>
+                }
+            </div>
+
+            <div class="tech-inspector-section">
+                <div class="tech-section-bar">
+                    <span class="tech-section-label mono">Related Achievements (@relAch.Count)</span>
+                    @if (relAch.Any())
+                    {
+                        <button type="button" class="tech-jump-link" @onclick="() => JumpToAchievementsByTech(tech.Name)">
+                            Filter in Achievements →
+                        </button>
+                    }
+                </div>
+
+                @if (relAch.Any())
+                {
+                    <div class="related-cards">
+                        @foreach (var a in relAch)
+                        {
+                            <button type="button" class="related-card" @onclick="() => OpenRelatedAchievement(a)">
+                                <CompanyLogo Company="@a.Company" Size="18" />
+                                <div class="related-card-text">
+                                    <span class="related-card-title">@a.Title</span>
+                                    <span class="related-card-sub">@a.ShortCompany @if (!string.IsNullOrEmpty(a.ImpactMetric)) { <span>· @a.ImpactMetric</span> }</span>
+                                </div>
+                                <span class="related-arrow mono">→</span>
+                            </button>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="tech-none">No documented work achievements tagged with @tech.Name.</p>
+                }
+            </div>
+
+            <div class="tech-inspector-section">
+                <div class="tech-section-bar">
+                    <span class="tech-section-label mono">Related Projects (@relProj.Count)</span>
+                    @if (relProj.Any())
+                    {
+                        <button type="button" class="tech-jump-link" @onclick="() => JumpToProjectsByTech(tech.Name)">
+                            Filter in Projects →
+                        </button>
+                    }
+                </div>
+
+                @if (relProj.Any())
+                {
+                    <div class="related-cards">
+                        @foreach (var p in relProj)
+                        {
+                            <button type="button" class="related-card" @onclick="() => OpenRelatedProject(p)">
+                                <div class="related-card-text">
+                                    <span class="related-card-title">@p.Title</span>
+                                    <span class="related-card-sub">@p.Domain</span>
+                                </div>
+                                <span class="related-arrow mono">→</span>
+                            </button>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="tech-none">No personal projects tagged with @tech.Name.</p>
+                }
+            </div>
+        </div>
+    };
+
+    private void HandleEscape()
+    {
+        if (ActiveFilterModal != null)
+        {
+            ActiveFilterModal = null;
+            StateHasChanged();
+        }
+        else if (MobileModalOpen)
+        {
+            MobileModalOpen = false;
+            StateHasChanged();
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        LayoutState.OnEscapePressed -= HandleEscape;
+        if (_dotNetRef != null)
+        {
+            try
+            {
+                await JS.InvokeVoidAsync("unregisterViewportListener");
+                await JS.InvokeVoidAsync("unregisterExploreKeyNav");
+            }
+            catch (JSDisconnectedException)
+            {
+            }
+            _dotNetRef.Dispose();
+        }
+    }
+}
