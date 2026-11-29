@@ -19,6 +19,25 @@
     gap: 0.75rem;
 }
 
+@media (min-width: 30rem) {
+    .header-inner {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+    }
+
+    .brand-link {
+        justify-self: start;
+    }
+
+    .primary-nav {
+        justify-self: center;
+    }
+
+    .header-actions {
+        justify-self: end;
+    }
+}
+
 .brand-link {
     display: inline-flex;
     align-items: center;

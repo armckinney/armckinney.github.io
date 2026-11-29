@@ -24,12 +24,13 @@
     pointer-events: none;
     overflow: hidden;
     z-index: 0;
+    mix-blend-mode: var(--ambient-logo-blend);
 }
 
 .ambient-mark {
     position: absolute;
     opacity: var(--ambient-logo-opacity);
-    filter: blur(5px) saturate(0.85);
+    filter: var(--ambient-logo-filter);
     user-select: none;
     transition: opacity 0.3s ease;
 }
@@ -38,18 +39,21 @@
     top: 10%;
     left: 6%;
     transform: rotate(-10deg);
+    opacity: var(--ambient-logo-opacity-db, var(--ambient-logo-opacity));
 }
 
 .mark-draftkings {
     top: 16%;
     right: 7%;
     transform: rotate(11deg);
+    opacity: var(--ambient-logo-opacity-dk, var(--ambient-logo-opacity));
 }
 
 .mark-vumc {
     bottom: -4%;
     left: 50%;
     transform: translateX(-50%) rotate(-5deg);
+    opacity: var(--ambient-logo-opacity-vumc, var(--ambient-logo-opacity));
 }
 
 @media (max-width: 40rem) {
