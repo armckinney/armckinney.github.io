@@ -24,15 +24,21 @@ public class AchievementModel
         ? "draftkings"
         : Company.Contains("Vanderbilt", StringComparison.OrdinalIgnoreCase)
             ? "vumc"
-            : Company.Contains("Databricks", StringComparison.OrdinalIgnoreCase)
-                ? "databricks"
-                : "default";
+            : Company.Contains("Howmet", StringComparison.OrdinalIgnoreCase)
+                ? "howmet"
+                : Company.Contains("BASF", StringComparison.OrdinalIgnoreCase)
+                    ? "basf"
+                    : Company.Contains("Databricks", StringComparison.OrdinalIgnoreCase)
+                        ? "databricks"
+                        : "default";
 
     [JsonIgnore]
     public string ShortCompany => CompanyKey switch
     {
         "draftkings" => "DraftKings",
         "vumc" => "VUMC",
+        "howmet" => "Howmet",
+        "basf" => "BASF",
         "databricks" => "Databricks",
         _ => Company
     };

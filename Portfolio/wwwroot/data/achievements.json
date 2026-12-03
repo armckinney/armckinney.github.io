@@ -1669,6 +1669,239 @@
       "Action": "I migrated and re-engineered the platform's foundational Infrastructure-as-Code estate from static ARM templates into modular, declarative Azure Bicep paired with PowerShell and GitLab CI automation, implementing reusable variable-driven configurations shared cleanly across all environments (later serving as the baseline for the multi-provider Terraform migration).",
       "Result": "Established a maintainable, variable-driven IaC foundation governing 30,000+ Azure resources and 100+ workspaces across all environments—improving deployment stability, security consistency, developer efficiency, and cloud cost governance.",
       "Pin": false
+    },
+    {
+      "Id": "52",
+      "Title": "Cross-Functional New Product Formulation & Production-ification Lifecycle",
+      "Company": "Howmet Aerospace",
+      "Role": "Process Engineer",
+      "Timeframe": "2018-05 – 2020-10",
+      "ImpactMetric": "$2M+/yr saved",
+      "ImpactLabel": "yield & scrap reduction",
+      "Domains": [
+        "Cost & Efficiency Optimization",
+        "Product & UX Impact",
+        "Observability & Reliability"
+      ],
+      "Principles": [
+        "Collaborative",
+        "Innovative",
+        "Results Oriented",
+        "Ownership",
+        "Data Driven"
+      ],
+      "Technologies": [
+        "SQL Server",
+        "Minitab"
+      ],
+      "Challenge": "Inconsistent quality tolerances across upstream chemical formulations were driving substantial material scrap—likely spanning hundreds of thousands of pounds—and hurting downstream manufacturing yields.",
+      "Action": "I partnered with business unit R&D and downstream process owners to co-develop an end-to-end chemical formulation and production-ification lifecycle. Using statistical validation in Minitab and SQL Server analysis, I coordinated compound feasibility testing and aligned upstream product specifications and tighter QA tolerances directly with downstream process requirements to maximize overall yield.",
+      "Result": "Delivered $2M+ in annual savings by stabilizing formulation consistency, improving downstream product yields, and sharply reducing manufacturing scrap.",
+      "Pin": false
+    },
+    {
+      "Id": "53",
+      "Title": "Greenfield Facility Migration & Process Scale-Out Optimization",
+      "Company": "Howmet Aerospace",
+      "Role": "Process Engineer",
+      "Timeframe": "2018-05 – 2020-10",
+      "ImpactMetric": "$4M+ revenue",
+      "ImpactLabel": "$350k+/yr saved",
+      "Domains": [
+        "Cost & Efficiency Optimization",
+        "System Architecture",
+        "Product & UX Impact"
+      ],
+      "Principles": [
+        "Ownership",
+        "Action Oriented",
+        "Collaborative",
+        "Results Oriented",
+        "Adaptability"
+      ],
+      "Technologies": [
+        "AutoCAD",
+        "OSIsoft PI",
+        "SQL"
+      ],
+      "Challenge": "The plant needed to migrate existing production lines to a greenfield facility while simultaneously standing up new processes and net-new capacity—a high-stakes effort requiring uninterrupted customer product delivery alongside resolving contamination-driven scrap inherited from legacy facility processes.",
+      "Action": "I orchestrated multi-vendor contractor and operations execution across equipment integration, facility layout/commissioning (AutoCAD), process telemetry (OSIsoft PI, SQL), and strategic inventory/production staging so customer shipments stayed intact during cutover. I led startup troubleshooting, process vetting, and operational optimization across the migrated and newly scaled lines.",
+      "Result": "Unlocked $4M+ in additional annual revenue through seamless net-new capacity scale-out and generated $350k+ in direct annual optimization savings primarily by eliminating legacy contamination scrap.",
+      "Pin": false
+    },
+    {
+      "Id": "54",
+      "Title": "Automated Ingestion Infrastructure & Process Telemetry Engine",
+      "Company": "Howmet Aerospace",
+      "Role": "Process Engineer",
+      "Timeframe": "2018-05 – 2020-10",
+      "ImpactMetric": "6 lines · ~5 hrs/wk",
+      "ImpactLabel": "real-time PI telemetry",
+      "Domains": [
+        "Data Engineering & ELT",
+        "Observability & Reliability",
+        "Analytics & BI",
+        "Product & UX Impact"
+      ],
+      "Principles": [
+        "Continuous Improvement",
+        "Customer Focus",
+        "Innovative",
+        "Ownership",
+        "Data Driven"
+      ],
+      "Technologies": [
+        "OSIsoft PI",
+        "PI Vision",
+        "PI Historian",
+        "PLC"
+      ],
+      "Challenge": "Across 6 production lines and ~15 floor operators, manufacturing metrics were still captured on paper and manually transcribed into spreadsheets, introducing data quality errors and forcing engineers to spend ~5 hours per week on manual data entry and cleanup.",
+      "Action": "I engineered an automated industrial telemetry ingestion pipeline streaming real-time PLC sensor tags directly into OSIsoft PI Historians, structured the production data models, and built intuitive PI Vision real-time operator dashboards to replace manual floor logging.",
+      "Result": "Eliminated paper-based tracking across 6 production lines and ~15 operators, guaranteed reliable manufacturing data quality, and saved an estimated ~5 engineering hours per week of manual analytics toil.",
+      "Pin": false
+    },
+    {
+      "Id": "55",
+      "Title": "Real-Time Statistical Process Control & Quality Governance Engine",
+      "Company": "Howmet Aerospace",
+      "Role": "Process Engineer",
+      "Timeframe": "2018-05 – 2020-10",
+      "ImpactMetric": "$400k+/yr saved",
+      "ImpactLabel": "proactive SPC alerts",
+      "Domains": [
+        "Analytics & BI",
+        "Observability & Reliability",
+        "Cost & Efficiency Optimization",
+        "Data Engineering & ELT"
+      ],
+      "Principles": [
+        "Data Driven",
+        "Innovative",
+        "Ownership",
+        "Results Oriented",
+        "Continuous Improvement"
+      ],
+      "Technologies": [
+        "SQL",
+        "SQL Server",
+        "OSIsoft PI",
+        "PI Vision"
+      ],
+      "Challenge": "Relying on static process tolerances and manual QA checks meant operators only reacted after parameters drifted out of specification—resulting in preventable out-of-spec material rework and factory scrap.",
+      "Action": "I engineered a real-time statistical process control (SPC) and quality governance engine combining custom SQL Server queries with OSIsoft PI time-based charting, process deviation calculations, and automated floor alerting so operators could spot drifting metrics and intervene proactively before violating tolerance limits.",
+      "Result": "Replaced reactive manual QA workflows with proactive, real-time operator feedback loops, cutting out-of-specification rework and factory scrap to deliver $400k+ in annual savings.",
+      "Pin": false
+    },
+    {
+      "Id": "56",
+      "Title": "Site-Wide Operational Intelligence & Reusable Data Abstractions",
+      "Company": "Howmet Aerospace",
+      "Role": "Process Engineer",
+      "Timeframe": "2018-05 – 2020-10",
+      "ImpactMetric": "Single source of truth",
+      "ImpactLabel": "Power BI & SQL ops",
+      "Domains": [
+        "Analytics & BI",
+        "Storage & Databases",
+        "Data Engineering & ELT",
+        "Product & UX Impact"
+      ],
+      "Principles": [
+        "Data Driven",
+        "Customer Focus",
+        "Continuous Improvement",
+        "Ownership",
+        "Prioritize Collective"
+      ],
+      "Technologies": [
+        "SQL Server",
+        "SQL",
+        "Power BI",
+        "Power Query (M)"
+      ],
+      "Challenge": "Plant leadership and operations managers relied on manual spreadsheets to track asset/material status and forecast production, causing recurring data-tracking toil and fragmented operational visibility.",
+      "Action": "I architected centralized SQL Server queries paired with Power Query (M) transformations and deployed curated Power BI workspace views that gave plant leadership and operations managers a single, reliable source of truth for inventory and production operations.",
+      "Result": "Transitioned plant leadership and operations managers off brittle manual spreadsheets into a repeatable, data-driven inventory and operations decision loop while sharply reducing manual data-tracking overhead.",
+      "Pin": false
+    },
+    {
+      "Id": "57",
+      "Title": "SBR Batch Quality Stabilization & Process Capability Optimization",
+      "Company": "BASF",
+      "Role": "EHS and Process Engineer, Jr.",
+      "Timeframe": "2017-01 – 2017-12",
+      "ImpactMetric": "Stabilized QA",
+      "ImpactLabel": "automated dosing loops",
+      "Domains": [
+        "Observability & Reliability",
+        "Analytics & BI",
+        "Cost & Efficiency Optimization"
+      ],
+      "Principles": [
+        "Data Driven",
+        "Dive Deep",
+        "Ownership",
+        "Results Oriented",
+        "Continuous Improvement"
+      ],
+      "Technologies": [
+        "Minitab",
+        "Excel",
+        "Six Sigma"
+      ],
+      "Challenge": "Volatile styrene-butadiene rubber (SBR) batch manufacturing runs suffered from out-of-specification Dissolved Air Flotation (DAF) variances driven by highly dynamic latex stream loads, causing out-of-spec material, scrap, or extra corrective chemical dosing—a high-stakes quality risk because the site depended heavily on a single major customer.",
+      "Action": "I led a Six Sigma process capability study using Minitab and Excel to characterize DAF flocculent efficiency across fluctuating latex stream loads, then deployed automated polymer dosing control loops calibrated to neutralize dynamic load swings in real time.",
+      "Result": "Stabilized site product quality, reduced product defects and out-of-spec QA variances, and protected sellable output for the facility's primary customer while cutting reactive corrective chemical dosing.",
+      "Pin": false
+    },
+    {
+      "Id": "58",
+      "Title": "Site Process Topology & Reactive Chemical Governance",
+      "Company": "BASF",
+      "Role": "EHS and Process Engineer, Jr.",
+      "Timeframe": "2017-01 – 2017-12",
+      "ImpactMetric": "~200 vessels · 2 plants",
+      "ImpactLabel": "chemical safety matrix",
+      "Domains": [
+        "Storage & Databases",
+        "Observability & Reliability"
+      ],
+      "Principles": [
+        "Ownership",
+        "Dive Deep",
+        "Continuous Improvement",
+        "Prioritize Collective"
+      ],
+      "Technologies": [],
+      "Challenge": "Operating legacy 1960s chemical manufacturing plants across two facilities, the site lacked centralized pressure-vessel records—metadata existed solely on physical vessel nameplates—and relied on tribal knowledge rather than a formal chemical interaction matrix to govern reactive chemical combinations and byproducts across reactor, finishing, and shipping zones.",
+      "Action": "I conducted comprehensive physical and process audits across both facilities to compile a centralized pressure vessel metadata registry spanning ~200 pressure vessels across ~2 dozen site zones, and formally documented and refactored the site's chemical interaction matrix covering several dozen reactive chemical interactions and byproducts.",
+      "Result": "Standardized site-wide process configuration management and chemical compatibility governance across ~200 vessels and 2 manufacturing facilities, replacing fragile tribal knowledge with auditable, enforced process safety guardrails.",
+      "Pin": false
+    },
+    {
+      "Id": "59",
+      "Title": "Plant-Wide EHS Program Restructuring & Operational Safety Governance",
+      "Company": "BASF",
+      "Role": "EHS and Process Engineer, Jr.",
+      "Timeframe": "2017-01 – 2017-12",
+      "ImpactMetric": "7 EHS · ~60 LOTO",
+      "ImpactLabel": "2-plant compliance audit",
+      "Domains": [
+        "Observability & Reliability"
+      ],
+      "Principles": [
+        "Ownership",
+        "Prioritize Collective",
+        "Collaborative",
+        "Continuous Improvement",
+        "Results Oriented"
+      ],
+      "Technologies": [],
+      "Challenge": "Regulatory safety documentation and operational practices across two BASF manufacturing facilities were fragmented, leaving engineering practices unstandardized and making multi-facility compliance audit preparation slow and ad hoc.",
+      "Action": "I restructured fragmented regulatory documentation into 7 standardized EHS operational programs deployed across both facilities, authored ~60 site-wide Lockout-Tagout (LOTO) procedures to eliminate unguided engineering maintenance practices, and built a core technical onboarding curriculum used to train incoming rotational full-time engineers (directly onboarding at least 2 rotational engineers during my tenure).",
+      "Result": "Led the multi-facility compliance audit smoothly with minimal resource hunting—passing with only minor corrective recommendations—while establishing durable LOTO safety standards (~60 procedures) and repeatable engineering onboarding across both plants.",
+      "Pin": false
     }
   ]
 }

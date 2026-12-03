@@ -87,6 +87,18 @@
                             <CompanyLogo Company="VUMC" Size="15" />
                             <span>VUMC</span>
                         </button>
+                        <button type="button"
+                                class="pill pill-clickable @(ActiveCompany == "Howmet Aerospace" ? "pill-active" : "")"
+                                @onclick='() => ToggleCompany("Howmet Aerospace")'>
+                            <CompanyLogo Company="Howmet Aerospace" Size="15" />
+                            <span>Howmet</span>
+                        </button>
+                        <button type="button"
+                                class="pill pill-clickable @(ActiveCompany == "BASF" ? "pill-active" : "")"
+                                @onclick='() => ToggleCompany("BASF")'>
+                            <CompanyLogo Company="BASF" Size="15" />
+                            <span>BASF</span>
+                        </button>
                     </div>
 
                     <span class="facet-divider" aria-hidden="true"></span>
@@ -196,7 +208,7 @@
                         @if (ActiveCompany != null)
                         {
                             <button type="button" class="pill pill-active pill-clickable" @onclick="() => SetCompany(null)">
-                                @(ActiveCompany.Contains("DraftKings") ? "DraftKings" : "VUMC") ×
+                                @GetShortCompanyLabel(ActiveCompany) ×
                             </button>
                         }
                         @foreach (var d in SelectedDomains.OrderBy(x => x))
@@ -527,9 +539,28 @@
 
     private string SearchPlaceholder => ActiveTab switch
     {
-        "projects" => "Search 23 projects by title, domain, or technology...",
-        "technologies" => "Search 90 technologies or categories...",
-        _ => "Search 51 achievements, metrics, challenges, or technologies..."
+        "projects" => $"Search {AllProjects.Count} projects by title, domain, or technology...",
+        "technologies" => $"Search {AllTechnologies.Count} technologies or categories...",
+        _ => $"Search {AllAchievements.Count} achievements, metrics, challenges, or technologies..."
+    };
+
+    private static string GetShortCompanyLabel(string company) => company.ToLowerInvariant() switch
+    {
+        var c when c.Contains("draftkings") => "DraftKings",
+        var c when c.Contains("vanderbilt") || c.Contains("vumc") => "VUMC",
+        var c when c.Contains("howmet") => "Howmet",
+        var c when c.Contains("basf") => "BASF",
+        _ => company
+    };
+
+    private static int GetCompanyPriority(AchievementModel a) => a.CompanyKey switch
+    {
+        "databricks" => 0,
+        "draftkings" => 1,
+        "vumc" => 2,
+        "howmet" => 3,
+        "basf" => 4,
+        _ => 5
     };
 
     private IEnumerable<AchievementModel> FilteredAchievements =>
@@ -537,6 +568,7 @@
             (string.IsNullOrWhiteSpace(SearchQuery) ||
              a.Title.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase) ||
              a.Company.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase) ||
+             a.ShortCompany.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase) ||
              a.Role.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase) ||
              (a.ImpactMetric?.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase) ?? false) ||
              a.Challenge.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase) ||
@@ -549,7 +581,7 @@
             (SelectedDomains.Count == 0 || a.Domains.Any(d => SelectedDomains.Contains(d))) &&
             (SelectedTechs.Count == 0 || a.Technologies.Any(t => SelectedTechs.Contains(t))) &&
             (SelectedBehaviors.Count == 0 || a.Principles.Any(p => SelectedBehaviors.Contains(p)))
-        );
+        ).OrderBy(GetCompanyPriority);
 
     private IEnumerable<ProjectModel> FilteredProjects =>
         AllProjects.Where(p =>

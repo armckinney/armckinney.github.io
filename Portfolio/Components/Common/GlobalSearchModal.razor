@@ -20,7 +20,7 @@
                 <input id="global-cmdk-input"
                        type="text"
                        class="cmdk-input"
-                       placeholder="Search 51 achievements, 23 projects, 90 technologies..."
+                       placeholder="@($"Search {Achievements.Count} achievements, {Projects.Count} projects, {Technologies.Count} technologies...")"
                        @bind="Query"
                        @bind:event="oninput" />
                 <button type="button" class="cmdk-esc mono" @onclick="Close">ESC</button>
@@ -85,8 +85,8 @@
             </div>
 
             <div class="cmdk-footer">
-                <button type="button" class="cmdk-footer-link" @onclick='() => GoToTab("achievements")'>All 51 Achievements →</button>
-                <button type="button" class="cmdk-footer-link" @onclick='() => GoToTab("projects")'>All 23 Projects →</button>
+                <button type="button" class="cmdk-footer-link" @onclick='() => GoToTab("achievements")'>All @Achievements.Count Achievements →</button>
+                <button type="button" class="cmdk-footer-link" @onclick='() => GoToTab("projects")'>All @Projects.Count Projects →</button>
                 <button type="button" class="cmdk-footer-link" @onclick='() => GoToTab("technologies")'>All Technologies →</button>
             </div>
         </div>
