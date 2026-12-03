@@ -27,7 +27,7 @@ jobs:
           echo "dockerhub_id=$DOCKERHUB_ID" >> "$GITHUB_OUTPUT"
   
   container-build-and-push:
-    uses: armckinney/cicd/.github/workflows/rwf-container-build-and-push.yaml@master
+    uses: armckinney/cicd/.github/workflows/rwf-container-build-and-push.yaml@main
     needs: setup-env
     with:
       dockerhub_id: ${{ needs.setup-env.outputs.dockerhub_id }}
