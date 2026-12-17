@@ -5,11 +5,6 @@
       "resolved": "https://github.com/armckinney/containers/releases/download/v1.0.6/devcontainer-feature-antigravity.tgz",
       "integrity": "sha256:db09bd0ce634203c94442dae844a38ba01cb7d076327490ab92cdce7bb3a84d9"
     },
-    "https://github.com/armckinney/containers/releases/download/v1.0.6/devcontainer-feature-copilot.tgz": {
-      "version": "1.1.0",
-      "resolved": "https://github.com/armckinney/containers/releases/download/v1.0.6/devcontainer-feature-copilot.tgz",
-      "integrity": "sha256:06c4eb495a6b464b9a591e627a1596bf11acd7d5dae3e38bccfa7e7b8a481fbe"
-    },
     "https://github.com/armckinney/containers/releases/download/v1.0.6/devcontainer-feature-vscode-customizations.tgz": {
       "version": "1.1.0",
       "resolved": "https://github.com/armckinney/containers/releases/download/v1.0.6/devcontainer-feature-vscode-customizations.tgz",

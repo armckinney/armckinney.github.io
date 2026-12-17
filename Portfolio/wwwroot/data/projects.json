@@ -58,6 +58,25 @@
             "pin": true
         },
         {
+            "id": "24",
+            "title": "Databricks MCP Proxy",
+            "domain": "AI & Systems",
+            "description": "Zero-dependency stdio-to-Streamable HTTP MCP proxy and Go library connecting coding agents to Databricks-hosted MCP servers with Unified Auth.",
+            "technologies": [
+                "Go",
+                "Databricks",
+                "MCP"
+            ],
+            "highlights": [
+                "Zero-dependency stdio ↔ Streamable HTTP proxy for Antigravity, Claude Code, Codex, Copilot, and Cursor",
+                "Routes to Managed AI Gateway services, custom Databricks Apps, workspace MCP paths, and local UC OSS",
+                "Built on Databricks Unified Auth (OAuth U2M/M2M, PAT, cloud identities) with reusable Go SDK packages"
+            ],
+            "codeUrl": "https://github.com/armckinney/databricks-mcp-proxy",
+            "image": "images/databricks-mcp-proxy.png",
+            "pin": true
+        },
+        {
             "id": "3",
             "title": "CICD Workflows",
             "domain": "DevOps",
@@ -134,7 +153,7 @@
             "codeUrl": "https://github.com/armckinney/containers",
             "demoUrl": "https://github.com/armckinney?tab=packages&repo_name=containers",
             "image": "images/containers.png",
-            "pin": true
+            "pin": false
         },
         {
             "id": "7",
